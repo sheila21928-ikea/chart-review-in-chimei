@@ -30,6 +30,8 @@
   nav .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
   nav a{flex:0 0 auto;padding:12px 14px;font-size:14px;color:var(--muted);text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap}
   nav a:hover,nav a.active{color:var(--navy);border-bottom-color:var(--teal);font-weight:700}
+  nav a.home-link{background:var(--teal);color:#fff!important;font-weight:700;border-radius:999px}
+  nav a.home-link:hover{background:var(--navy);color:#fff!important}
 
   section{padding:44px 0 8px}
   .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
@@ -138,6 +140,7 @@
 
 <nav>
   <div class="wrap">
+    <a class="home-link" href="index.html">回首頁</a>
     <a href="#summary">本月重點</a>
     <a href="#compare">季度對照</a>
     <a href="#distribution">評分分布</a>
