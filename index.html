@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>從人工審查到 A+ 全自動審查｜新舊制病歷審查比較與亮點</title>
+<style>
+  :root{
+    --ink:#1f2a37; --muted:#5b6878; --line:#e3e8ee; --bg:#f6f8fb; --card:#fff;
+    --old:#9aa5b1; --new:#0f766e; --new-soft:#e6f4f2; --accent:#d97706; --accent-soft:#fdf3e3;
+    --warn:#c2410c; --warn-soft:#fdece4; --q2:#94a3b8; --q3:#0f766e;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+       color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+  /* Hero */
+  header.hero{background:linear-gradient(135deg,#0b4f4a 0%,#0f766e 55%,#14a093 100%);color:#fff;padding:64px 0 56px}
+  .hero .tag{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);
+       padding:4px 14px;border-radius:999px;font-size:14px;letter-spacing:.05em}
+  .hero h1{font-size:clamp(28px,5vw,46px);line-height:1.25;margin:18px 0 10px;font-weight:800}
+  .hero h1 .arrow{color:#fcd34d}
+  .hero p.sub{font-size:18px;opacity:.92}
+  .hero .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:34px}
+  .hero .kpi{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:16px 18px}
+  .hero .kpi b{display:block;font-size:26px;font-weight:800}
+  .hero .kpi span{font-size:14px;opacity:.9}
+  .hero .byline{margin-top:28px;font-size:14px;opacity:.85}
+
+  /* Nav */
+  nav{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px}
+  nav a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:14px;padding:6px 12px;border-radius:999px}
+  nav a:hover{background:var(--new-soft);color:var(--new)}
+
+  /* Sections */
+  section{padding:56px 0 8px}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+  .sec-num{font-size:14px;font-weight:700;color:var(--new);background:var(--new-soft);padding:3px 10px;border-radius:6px}
+  h2{font-size:clamp(22px,3.4vw,30px);font-weight:800;line-height:1.35}
+  .takeaway{margin:14px 0 26px;padding:14px 18px;background:var(--accent-soft);border-left:5px solid var(--accent);
+       border-radius:0 10px 10px 0;font-weight:600}
+  .takeaway::before{content:"重點｜";color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+  .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+  h3{font-size:18px;margin-bottom:12px}
+  .small{font-size:13px;color:var(--muted)}
+
+  /* Problem cards */
+  .problem .big{font-size:42px;font-weight:800;color:var(--warn);line-height:1.1}
+  .problem .label{display:inline-block;margin:10px 0 8px;font-weight:700;font-size:17px}
+  .problem p{color:var(--muted);font-size:15px}
+  .problem{border-top:5px solid var(--warn)}
+
+  /* Table */
+  .cmp{width:100%;border-collapse:separate;border-spacing:0;overflow:hidden;border-radius:16px;border:1px solid var(--line);background:#fff}
+  .cmp th,.cmp td{padding:14px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);font-size:15px}
+  .cmp tr:last-child td{border-bottom:none}
+  .cmp thead th{font-size:15px}
+  .cmp thead th:nth-child(2){background:#eef1f4;color:#4b5563}
+  .cmp thead th:nth-child(3){background:var(--new);color:#fff}
+  .cmp td:first-child{font-weight:700;width:18%;background:#fafbfc}
+  .cmp td:nth-child(2){color:var(--muted);width:32%}
+  .cmp td:nth-child(3){background:#f4fbfa;font-weight:500}
+  .hl{color:var(--new);font-weight:800}
+  .table-scroll{overflow-x:auto}
+
+  /* Histogram */
+  .legend{display:flex;gap:16px;font-size:13px;color:var(--muted);margin-bottom:10px;flex-wrap:wrap}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  .hist{display:flex;align-items:flex-end;gap:14px;height:230px;padding:10px 4px 0;border-bottom:2px solid var(--line)}
+  .hist .grp{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:4px;height:100%;position:relative}
+  .hist .bar{width:42%;border-radius:5px 5px 0 0;position:relative}
+  .hist .bar span{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--muted);white-space:nowrap}
+  .hist-x{display:flex;gap:14px;padding:6px 4px 0}
+  .hist-x div{flex:1;text-align:center;font-size:12px;color:var(--muted)}
+  .q2{background:var(--q2)} .q3{background:var(--q3)}
+
+  .statgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .statgrid div{padding:12px 14px;border-bottom:1px solid var(--line);font-size:15px}
+  .statgrid .h{background:#fafbfc;font-weight:700;font-size:13px;color:var(--muted)}
+  .statgrid .n{font-weight:800;font-size:18px}
+  .statgrid div:nth-last-child(-n+3){border-bottom:none}
+
+  /* Horizontal bars */
+  .hbar{margin-bottom:16px}
+  .hbar .t{font-weight:600;font-size:15px;margin-bottom:6px}
+  .hbar .row{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+  .hbar .row em{font-style:normal;font-size:12px;color:var(--muted);width:34px}
+  .hbar .track{flex:1;background:#eef1f4;border-radius:999px;height:14px;overflow:hidden}
+  .hbar .fill{height:100%;border-radius:999px}
+  .hbar .fill.q2{background:#cbd5e1}
+  .hbar .fill.q3{background:var(--warn)}
+  .hbar .row b{font-size:13px;width:44px;text-align:right}
+
+  /* growth cards */
+  .grow{display:flex;flex-direction:column;gap:14px}
+  .grow .g{background:var(--new-soft);border-radius:12px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .grow .g .name{font-weight:700}
+  .grow .g .val{font-size:22px;font-weight:800;color:var(--new);white-space:nowrap}
+  .grow .g .val small{color:var(--muted);font-weight:500;font-size:16px}
+
+  /* Grouped bars quota */
+  .quota{display:grid;gap:18px}
+  .quota .q .name{font-weight:700;margin-bottom:8px}
+  .quota .row{display:flex;align-items:center;gap:10px;margin-bottom:5px}
+  .quota .row em{font-style:normal;font-size:13px;color:var(--muted);width:120px}
+  .quota .track{flex:1;position:relative;height:20px;background:#f1f4f7;border-radius:6px}
+  .quota .fill{height:100%;border-radius:6px;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;font-size:12px;color:#fff;font-weight:700}
+  .quota .mark{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed var(--accent)}
+  .note-list{list-style:none;display:grid;gap:12px}
+  .note-list li{padding:14px 16px;border-radius:12px;background:#fafbfc;border:1px solid var(--line)}
+  .note-list li b{display:block;margin-bottom:2px}
+  .note-list li.rec{background:var(--accent-soft);border-color:#f5d9a8}
+
+  /* Steps */
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+  .step{position:relative;padding-top:30px}
+  .step .no{position:absolute;top:-16px;left:20px;width:38px;height:38px;border-radius:50%;background:var(--new);color:#fff;
+        display:flex;align-items:center;justify-content:center;font-weight:800}
+  .step.launch{background:linear-gradient(135deg,#0f766e,#14a093);color:#fff;border:none}
+  .step.launch .no{background:#fcd34d;color:#0b4f4a}
+  .step.launch p{color:rgba(255,255,255,.92)}
+  .step h3{font-size:17px}
+  .step p{color:var(--muted);font-size:15px}
+
+  footer{margin-top:64px;background:#0b2f2c;color:#d6e6e3;padding:36px 0}
+  footer .credit{font-size:16px;line-height:2}
+  footer .credit b{color:#fff}
+  footer .small{color:#9fb8b4;margin-top:10px}
+
+  @media (max-width:640px){
+    .hist{gap:6px}.hist-x{gap:6px}
+    .quota .row em{width:84px}
+    .cmp td:first-child{width:auto}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="tag">115 年第二、三季｜病歷審查成果報告</span>
+    <h1>從人工審查 <span class="arrow">→</span> A+ 全自動審查</h1>
+    <p class="sub">新舊制病歷審查比較與五大亮點</p>
+    <div class="kpis">
+      <div class="kpi"><b>20 分鐘 → 20 秒</b><span>每本病歷審查耗時</span></div>
+      <div class="kpi"><b>135 → 315 本</b><span>每季審查量</span></div>
+      <div class="kpi"><b>11,340 則</b><span>第三季逐項具體回饋</span></div>
+      <div class="kpi"><b>57% → 4.1%</b><span>指導評比 ≥88 分比例</span></div>
+    </div>
+    <p class="byline">製作：一般內科 黃琪雅醫師</p>
+  </div>
+</header>
+
+<nav>
+  <div class="wrap">
+    <a href="#why">為什麼要改</a>
+    <a href="#compare">新舊制比較</a>
+    <a href="#h12">亮點一、二</a>
+    <a href="#h34">亮點三、四</a>
+    <a href="#h5">亮點五</a>
+    <a href="#next">限制與下一步</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- 1 -->
+  <section id="why">
+    <div class="sec-head"><span class="sec-num">01</span><h2>為什麼要改：舊制的三個結構性問題</h2></div>
+    <div class="takeaway">分數全部擠在高分區、只看得到總分、人力已到上限 —— 舊制無法再擴大，也無法真正找出問題。</div>
+    <div class="grid3">
+      <div class="card problem">
+        <div class="big">87.28</div>
+        <div class="label">大家都高分，分不出好壞</div>
+        <p>舊制 Q1 平均 87.28 分；主治指導評比 ≥88 分達 <b>57%</b>（64/113），優良名單失去鑑別意義。</p>
+      </div>
+      <div class="card problem">
+        <div class="big">1 個總分</div>
+        <div class="label">高分掩蓋了真正的問題</div>
+        <p>只有總分，看不出缺失在哪一項；問題導向表、主治教學回饋等全院性缺口被高分蓋過。</p>
+      </div>
+      <div class="card problem">
+        <div class="big">45 小時</div>
+        <div class="label">人力已到上限</div>
+        <p>每季約 135 本、每本約 20 分鐘，審查醫師與行政人力無法再擴大審查量。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section id="compare">
+    <div class="sec-head"><span class="sec-num">02</span><h2>新舊制比較：更多本、更快、回饋更具體</h2></div>
+    <div class="takeaway">審查量翻倍以上、每本從 20 分鐘降到 20 秒，回饋從「一個總分」變成「逐項證據＋改善建議」。</div>
+    <div class="table-scroll">
+    <table class="cmp">
+      <thead><tr><th>項目</th><th>舊制（人工分段審查）</th><th>新制（A+ AI 審查）</th></tr></thead>
+      <tbody>
+        <tr><td>每季審查量</td><td>約 135 本</td><td><span class="hl">204 本 → 315 本</span></td></tr>
+        <tr><td>每本耗時</td><td>約 20 分鐘</td><td><span class="hl">約 20 秒</span></td></tr>
+        <tr><td>評分方式</td><td>量性 18 項＋質性 17 項，評分籠統</td><td>35 項五級評分；3 分基本合格，5 分須有具體證據</td></tr>
+        <tr><td>回饋內容</td><td>主要為總分</td><td>逐項具體證據與改善建議（第三季 <span class="hl">11,340 則</span>）</td></tr>
+        <tr><td>指導評比 ≥88 比例</td><td>57%</td><td><span class="hl">6.9%（Q2）→ 4.1%（Q3）</span></td></tr>
+        <tr><td>評分標準</td><td>各審查者自行判斷</td><td>內、外科資深審查醫師共同修訂 Prompt 與評分標準</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section id="h12">
+    <div class="sec-head"><span class="sec-num">03</span><h2>亮點一、二：分數分得開，而且跨季穩定</h2></div>
+    <div class="takeaway">審查量增加 54%，兩季分布幾乎重疊：AI 評分尺度一致，是人工審查難以做到的。</div>
+    <div class="grid2">
+      <div class="card">
+        <h3>病歷總分分布（%）</h3>
+        <div class="legend"><span><i class="q2"></i>第二季（4–6 月）</span><span><i class="q3"></i>第三季（7–9 月）</span></div>
+        <div class="hist" id="hist"></div>
+        <div class="hist-x" id="histx"></div>
+      </div>
+      <div class="card">
+        <h3>關鍵統計：兩季幾乎一致</h3>
+        <div class="statgrid">
+          <div class="h">指標</div><div class="h">第二季</div><div class="h">第三季</div>
+          <div>平均</div><div class="n">64.58</div><div class="n">64.67</div>
+          <div>標準差</div><div class="n">4.41</div><div class="n">4.44</div>
+          <div>未達 60 分</div><div class="n">10.8%</div><div class="n">10.8%</div>
+          <div>卓越比例</div><div class="n">2.7%</div><div class="n">3.0%</div>
+        </div>
+        <p class="small" style="margin-top:14px">亮點一：分數不再擠在高分區，好壞拉得開。<br>亮點二：審查量大增，評分尺度仍跨季穩定。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section id="h34">
+    <div class="sec-head"><span class="sec-num">04</span><h2>亮點三、四：找到全院性缺口，也看見好的示範</h2></div>
+    <div class="takeaway">缺口可轉為全院課程或病歷格式改善；卓越病歷可直接作為教學範例。</div>
+    <div class="grid2">
+      <div class="card">
+        <h3>亮點三｜未達 3 分比例：七到八成，屬系統性問題</h3>
+        <div class="legend"><span><i style="background:#cbd5e1"></i>第二季</span><span><i style="background:var(--warn)"></i>第三季</span></div>
+        <div id="gaps"></div>
+      </div>
+      <div class="card">
+        <h3>亮點四｜「卓越」次數成長</h3>
+        <div class="grow">
+          <div class="g"><span class="name">轉科交班紀錄</span><span class="val"><small>9 →</small> 38</span></div>
+          <div class="g"><span class="name">Weekly summary 整合</span><span class="val"><small>21 →</small> 49</span></div>
+          <div class="g"><span class="name">全人照護比例</span><span class="val"><small>23.0% →</small> 26.7%</span></div>
+        </div>
+        <p class="small" style="margin-top:14px">第二季 → 第三季</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section id="h5">
+    <div class="sec-head"><span class="sec-num">05</span><h2>亮點五：獎勵制度的調整有了數據依據</h2></div>
+    <div class="takeaway">固定 5／5／5 名額無法對應實際表現，建議改為比例制或門檻制，讓獎勵真正代表好病歷。</div>
+    <div class="grid2">
+      <div class="card">
+        <h3>全院前 15 名的組別分布 vs 現行保障名額</h3>
+        <div class="legend"><span><i class="q2"></i>第二季</span><span><i class="q3"></i>第三季</span><span><i style="background:none;border-left:2px dashed var(--accent);border-radius:0"></i>現行保障名額（5 名）</span></div>
+        <div class="quota" id="quota"></div>
+      </div>
+      <div class="card">
+        <ul class="note-list">
+          <li><b>分組更合理</b>依主治醫師部別分組，排名改用具鑑別度的 A+ 分數。</li>
+          <li><b>落差每季翻轉</b>第二季 PGY 吃虧，第三季換內科系吃虧；固定 5／5／5 名額無法對應實際表現。</li>
+          <li class="rec"><b>建議</b>改為比例制或門檻制，讓獎勵真正代表好病歷。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section id="next">
+    <div class="sec-head"><span class="sec-num">06</span><h2>限制與下一步</h2></div>
+    <div class="takeaway">12 月 15 日正式啟動自動化審查：逐月審查、逐項回饋，形成可追蹤的改善循環。</div>
+    <div class="steps">
+      <div class="card step"><div class="no">1</div><h3>AI 與人工一致性待驗證</h3><p>請原病歷審查老師協助人工抽核，比對 AI 與人工評分。</p></div>
+      <div class="card step"><div class="no">2</div><h3>兩季為基準線</h3><p>兩季皆受審的 92 位住院醫師平均僅 +0.19 分，因回饋尚未送回學員；啟動回饋後才能評估成效。</p></div>
+      <div class="card step"><div class="no">3</div><h3>指導評比鑑別度有限</h3><p>僅由第 33、35 項組成，分布 83–90 分；可考慮納入更多主治相關項目。</p></div>
+      <div class="card step launch"><div class="no">4</div><h3>12 月 15 日正式啟動自動化審查</h3><p>逐月審查、逐項回饋，形成可追蹤的改善循環。</p></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="credit">
+      <div><b>製作：</b>一般內科 黃琪雅醫師</div>
+      <div><b>特別感謝：</b>教學部 林盟淦，資訊室：莊亞航、方義順、陳佳蓉組長、許育棋組長</div>
+    </div>
+    <p class="small">奇美醫學中心｜從人工審查到 A+ 全自動審查：新舊制病歷審查比較與亮點（115 年第二、三季）</p>
+  </div>
+</footer>
+
+<script>
+  // 亮點一、二：總分分布
+  const dist = [
+    ["<55",2.0,1.6],["55–59",8.8,9.2],["60–64",44.6,43.5],
+    ["65–69",33.3,35.6],["70–74",10.3,8.6],["≥75",1.0,1.6]
+  ];
+  const max = 50;
+  document.getElementById("hist").innerHTML = dist.map(([k,a,b]) =>
+    `<div class="grp"><div class="bar q2" style="height:${a/max*100}%"><span>${a}</span></div>
+     <div class="bar q3" style="height:${b/max*100}%"><span>${b}</span></div></div>`).join("");
+  document.getElementById("histx").innerHTML = dist.map(d=>`<div>${d[0]}</div>`).join("");
+
+  // 亮點三：未達 3 分比例
+  const gaps = [
+    ["14 問題導向表",83.8,85.4],["33 主治教學回饋",76.5,80.6],
+    ["16 問題表與病程對應",74.0,76.5],["15 問題起訖日期",72.1,72.4]
+  ];
+  document.getElementById("gaps").innerHTML = gaps.map(([t,a,b]) =>
+    `<div class="hbar"><div class="t">${t}</div>
+      <div class="row"><em>Q2</em><div class="track"><div class="fill q2" style="width:${a}%"></div></div><b>${a}%</b></div>
+      <div class="row"><em>Q3</em><div class="track"><div class="fill q3" style="width:${b}%"></div></div><b>${b}%</b></div></div>`).join("");
+
+  // 亮點五：前15名分布 vs 保障名額
+  const quota = [["PGY",8,4],["內科系住院醫師",4,9],["外科系住院醫師",3,2]];
+  const qmax = 10;
+  document.getElementById("quota").innerHTML = quota.map(([n,a,b]) =>
+    `<div class="q"><div class="name">${n}</div>
+      <div class="row"><em>第二季</em><div class="track"><div class="fill q2" style="width:${a/qmax*100}%">${a}</div><div class="mark" style="left:${5/qmax*100}%"></div></div></div>
+      <div class="row"><em>第三季</em><div class="track"><div class="fill q3" style="width:${b/qmax*100}%">${b}</div><div class="mark" style="left:${5/qmax*100}%"></div></div></div></div>`).join("");
+</script>
+</body>
+</html>
