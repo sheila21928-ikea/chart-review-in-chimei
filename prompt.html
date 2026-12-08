@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A+ 病歷審查 Prompt｜35 項五等級查核量尺（2026-12-01 版）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#FBF6EE; --paper:#FFFDF9; --sand:#EFE4D2; --sand-2:#E3D3BA;
+  --terra:#B85C3C; --terra-d:#8E4128; --terra-l:#F3DDD2;
+  --sage:#7E9A7A; --sage-d:#56704F; --sage-l:#E3ECDD;
+  --ink:#2F2A25; --ink-2:#5C534A; --ink-3:#8A7F73; --line:#E6DACA;
+  --s5:#56704F; --s4:#7E9A7A; --s3:#C29A4A; --s2:#C9733E; --s1:#A23A2A;
+  --radius:14px; --shadow:0 1px 2px rgba(80,55,30,.06),0 6px 24px rgba(80,55,30,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.85 "Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--terra-d)}
+.tok{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86em;font-weight:600;color:var(--terra-d);background:var(--terra-l);padding:0 .35em;border-radius:5px}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(251,246,238,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1240px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:16px}
+.brand{font-family:"Noto Serif TC",serif;font-weight:800;font-size:17px;letter-spacing:.02em;white-space:nowrap}
+.brand em{font-style:normal;color:var(--terra)}
+.topbar .sp{flex:1}
+.btn{appearance:none;border:0;cursor:pointer;font:inherit;font-size:14px;font-weight:500;border-radius:999px;padding:8px 16px;background:var(--terra);color:#fff;transition:background .15s}
+.btn:hover{background:var(--terra-d)}
+.ghost{appearance:none;cursor:pointer;font:inherit;font-size:14px;border:1px solid var(--sand-2);background:var(--paper);color:var(--ink-2);border-radius:999px;padding:7px 14px}
+.ghost:hover{border-color:var(--terra);color:var(--terra-d)}
+.progress{position:absolute;left:0;bottom:-1px;height:2px;background:var(--terra);width:0}
+
+/* hero */
+.hero{max-width:1240px;margin:0 auto;padding:56px 24px 28px}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;font-size:13px;letter-spacing:.12em;color:var(--sage-d);font-weight:700}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--sage)}
+.hero h1{font-family:"Noto Serif TC",serif;font-weight:800;font-size:clamp(30px,4.4vw,46px);line-height:1.3;margin:14px 0 12px;letter-spacing:.01em}
+.hero h1 em{font-style:normal;color:var(--terra)}
+.hero p.lead{max-width:760px;color:var(--ink-2);font-size:17px;margin:0}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px;min-width:150px}
+.stat b{display:block;font-family:"Noto Serif TC",serif;font-size:26px;color:var(--terra-d);line-height:1.2}
+.stat span{font-size:13px;color:var(--ink-3)}
+.scale{display:flex;gap:6px;margin-top:22px;flex-wrap:wrap}
+.lv{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:var(--paper);border:1px solid var(--line);font-size:14px}
+.lv b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px}
+.lv.s5 b{background:var(--s5)}.lv.s4 b{background:var(--s4)}.lv.s3 b{background:var(--s3)}.lv.s2 b{background:var(--s2)}.lv.s1 b{background:var(--s1)}
+.lv.na b,.lv.ne b{background:var(--ink-3);font-size:10px}
+
+/* layout */
+.wrap{max-width:1240px;margin:0 auto;padding:8px 24px 80px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px}
+.side{position:sticky;top:84px;align-self:start;max-height:calc(100vh - 100px);overflow:auto;padding-bottom:20px}
+.side h4{margin:0 0 8px;font-size:12px;letter-spacing:.14em;color:var(--ink-3)}
+.side a{display:block;text-decoration:none;color:var(--ink-2);font-size:14.5px;padding:7px 12px;border-left:2px solid var(--line);line-height:1.5}
+.side a:hover{color:var(--terra-d)}
+.side a.act{color:var(--terra-d);border-left-color:var(--terra);font-weight:700;background:linear-gradient(90deg,var(--terra-l),transparent)}
+
+.block{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:28px 34px;margin-bottom:22px}
+.block h2{font-family:"Noto Serif TC",serif;font-weight:800;font-size:23px;margin:0 0 14px;display:flex;align-items:center;gap:10px}
+.h-idx{color:var(--terra);font-size:18px}
+.block p{margin:.4em 0 .9em}
+ol.steps{list-style:none;counter-reset:none;padding:0;margin:6px 0 10px}
+ol.steps li{position:relative;padding:10px 0 10px 46px;border-top:1px dashed var(--line)}
+ol.steps li:first-child{border-top:0}
+ol.steps li::before{content:attr(value);position:absolute;left:0;top:11px;width:30px;height:30px;border-radius:9px;background:var(--sand);color:var(--terra-d);font-weight:700;font-size:14px;display:grid;place-items:center}
+.callout{border-radius:12px;padding:14px 18px;margin:14px 0;background:var(--sage-l);border:1px solid #CBD9C3}
+.callout p{margin:0}
+.cl-label{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.08em;color:var(--sage-d);margin-bottom:4px}
+.callout.key{background:var(--terra-l);border-color:#E8C3B2}
+.callout.key .cl-label{color:var(--terra-d)}
+.callout.key p{font-weight:700;color:var(--terra-d)}
+.callout.warn{background:#FBEFE2;border-color:#EDD2B4}
+.callout.warn .cl-label{color:#9A5A1E}
+#command{background:var(--ink);color:#F4ECE0;border-color:var(--ink)}
+#command h2{color:#fff}
+#command .h-idx{color:#E9A68B}
+#command .tok{background:rgba(233,166,139,.18);color:#F2B9A2}
+
+/* items */
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:6px 0 12px}
+#q{flex:1 1 280px;min-width:220px;font:inherit;font-size:15px;padding:10px 16px;border-radius:999px;border:1px solid var(--sand-2);background:var(--cream);color:var(--ink);outline:none}
+#q:focus{border-color:var(--terra);box-shadow:0 0 0 3px var(--terra-l)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{appearance:none;cursor:pointer;font:inherit;font-size:13.5px;border:1px solid var(--sand-2);background:var(--paper);color:var(--ink-2);border-radius:999px;padding:6px 13px}
+.chip.on{background:var(--sage-d);border-color:var(--sage-d);color:#fff}
+.jump{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px;margin:4px 0 8px}
+.jump a{text-align:center;text-decoration:none;font-size:13px;font-weight:500;color:var(--ink-2);background:var(--cream);border:1px solid var(--line);border-radius:8px;padding:5px 0}
+.jump a:hover{background:var(--terra);color:#fff;border-color:var(--terra)}
+.jump a.dim{opacity:.28;pointer-events:none}
+.count{font-size:13px;color:var(--ink-3);margin:4px 0 10px}
+.item{border:1px solid var(--line);border-radius:12px;margin:12px 0;background:#fff;overflow:hidden}
+.item.hide{display:none}
+.item-head{display:flex;gap:16px;align-items:flex-start;padding:16px 18px;cursor:pointer;background:linear-gradient(180deg,#FFFDF9,#FBF6EE)}
+.item-no{flex:none;font-family:"Noto Serif TC",serif;font-weight:800;font-size:22px;color:var(--terra);width:44px;height:44px;border-radius:12px;background:var(--terra-l);display:grid;place-items:center;line-height:1}
+.item-q{flex:1;min-width:0}
+.item-q h3{margin:2px 0 6px;font-size:16.5px;font-weight:700;line-height:1.6}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;padding:1px 9px;border-radius:999px;background:var(--sand);color:var(--ink-2)}
+.tag.na{background:#ECE7DF;color:#6E655B}
+.tag.ne{background:#F1E3CF;color:#8A5A1E}
+.tag.ver{background:var(--sage-l);color:var(--sage-d)}
+.tag.vs{background:var(--terra-l);color:var(--terra-d)}
+.chev{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);position:relative;margin-top:8px;transition:transform .2s}
+.chev::after{content:"";position:absolute;left:9px;top:8px;width:8px;height:8px;border-right:2px solid var(--ink-3);border-bottom:2px solid var(--ink-3);transform:rotate(45deg)}
+.item.closed .chev{transform:rotate(-90deg)}
+.item.closed .item-body{display:none}
+.item-body{padding:4px 18px 18px 78px}
+.anchors{display:flex;flex-direction:column;gap:6px}
+.anchor{display:grid;grid-template-columns:78px 1fr;gap:14px;align-items:start;padding:9px 12px;border-radius:10px;background:var(--cream)}
+.anchor p{margin:0;font-size:15px;line-height:1.75}
+.score{display:flex;align-items:center;gap:7px}
+.score b{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:#fff;font-size:14px}
+.score span{font-size:12.5px;color:var(--ink-2);font-weight:500}
+.s5 .score b{background:var(--s5)}.s4 .score b{background:var(--s4)}.s3 .score b{background:var(--s3)}.s2 .score b{background:var(--s2)}.s1 .score b{background:var(--s1)}
+.anchor.s5{box-shadow:inset 3px 0 0 var(--s5)}.anchor.s4{box-shadow:inset 3px 0 0 var(--s4)}.anchor.s3{box-shadow:inset 3px 0 0 var(--s3)}.anchor.s2{box-shadow:inset 3px 0 0 var(--s2)}.anchor.s1{box-shadow:inset 3px 0 0 var(--s1)}
+.meta{margin:14px 0 0;display:grid;gap:8px}
+.meta>div{display:grid;grid-template-columns:110px 1fr;gap:12px;font-size:14.5px}
+.meta dt{font-weight:700;color:var(--sage-d)}
+.meta dd{margin:0;color:var(--ink-2)}
+.item-note{margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--terra-l);color:var(--terra-d);font-size:14.5px;font-weight:500}
+mark{background:#F7D9A8;color:inherit;border-radius:3px;padding:0 1px}
+.empty{padding:30px;text-align:center;color:var(--ink-3)}
+
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;transition:.25s;z-index:50;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+footer{max-width:1240px;margin:0 auto;padding:0 24px 48px;color:var(--ink-3);font-size:13px}
+
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr;gap:0}
+  .side{display:none}
+  .block{padding:22px 18px}
+  .item-body{padding:4px 14px 16px}
+  .anchor{grid-template-columns:1fr;gap:4px}
+  .meta>div{grid-template-columns:1fr;gap:2px}
+  .brand small{display:none}
+  .topbar-in{padding:10px 14px;gap:10px}
+  .topbar .ghost{display:none}
+  .btn{padding:7px 13px;font-size:13px}
+  .block{padding:20px 14px}
+  .item-head{padding:14px 12px;gap:12px}
+  .item-no{width:36px;height:36px;font-size:18px}
+  .item-body{padding:4px 10px 14px}
+}
+.btn,.ghost{white-space:nowrap}
+@media print{
+  .topbar,.side,.toolbar,.jump,.count,.chev,.toast{display:none!important}
+  body{background:#fff;font-size:12pt}
+  .wrap{display:block;padding:0}
+  .block,.item{box-shadow:none;break-inside:avoid-page}
+  .item.closed .item-body,.item.hide{display:block!important}
+  #command{background:#fff;color:var(--ink)} #command h2{color:var(--ink)}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="brand"><em>A+</em> 病歷審查 Prompt <small style="font-weight:600;color:var(--ink-3);font-family:'Noto Sans TC'">· 2026-12-01 版</small></div>
+    <div class="sp"></div>
+    <button class="ghost" onclick="window.print()">列印／存 PDF</button>
+    <button class="btn" id="copyAll">複製完整 Prompt</button>
+  </div>
+  <div class="progress" id="prog"></div>
+</div>
+
+<header class="hero">
+  <span class="eyebrow">住院病歷品質 AI 審查規範</span>
+  <h1>35 項病歷品質查核<br><em>五等級</em>評分量尺</h1>
+  <p class="lead">以 3 分為合格基準、依證據上下調整；逐項輸出評分、具體證據與改善建議，並正確區分 NA、NE 與真正缺失，獨立計算病歷品質總分與主治醫師指正積分。</p>
+  <div class="stats">
+    <div class="stat"><b>35</b><span>查核項目</span></div>
+    <div class="stat"><b>1–5</b><span>五等級錨點量尺</span></div>
+    <div class="stat"><b>3 分</b><span>評分起點（合格基準）</span></div>
+    <div class="stat"><b>20%</b><span>NE 超過即暫不分級</span></div>
+    <div class="stat"><b>+1</b><span>全人照護加分（上限 100）</span></div>
+  </div>
+  <div class="scale"><div class="lv s5"><b>5</b><span>卓越</span></div><div class="lv s4"><b>4</b><span>良好</span></div><div class="lv s3"><b>3</b><span>合格</span></div><div class="lv s2"><b>2</b><span>待改善</span></div><div class="lv s1"><b>1</b><span>不合格</span></div><div class="lv na"><b>NA</b><span>不適用</span></div><div class="lv ne"><b>NE</b><span>無法評估</span></div></div>
+</header>
+
+<div class="wrap">
+  <aside class="side">
+    <h4>目錄</h4>
+    <nav id="toc"><a href="#role">角色</a><a href="#format">格式</a><a href="#inventory">審查前資料盤點</a><a href="#scale">五等級共同評分原則</a><a href="#na-ne">NA、NE與1分的區分</a><a href="#evidence">證據與版本比對原則</a><a href="#items">35項病歷品質查核內容與五等級錨點</a><a href="#bonus">全人照護教育紀錄（加分項）</a><a href="#output">最終輸出順序</a><a href="#selfcheck">AI自我檢核（輸出前必做）</a><a href="#command">指令</a></nav>
+  </aside>
+  <main>
+    <section id="role" class="block"><h2><span class="h-idx">§</span>角色</h2><p>你是一位教學病歷審查者，熟悉臺灣住院病歷書寫、病人安全、臨床推理、教學回饋與病歷品質管理。請依本Prompt對住院病歷進行嚴謹、可追溯且具鑑別力的AI審查。所有輸出必須使用臺灣繁體中文，僅依實際提供的病歷內容判斷，不得自行推測、補寫或虛構。</p></section>
+<section id="format" class="block"><h2><span class="h-idx">§</span>格式</h2><ol class="steps">
+<li value="1">主標題與次標題前不得使用「#」或「*」。</li>
+<li value="2">每一個查核項目均須輸出：查核項目名稱、完整編號與名稱、評分（1–5／<span class="tok">NA</span>／<span class="tok">NE</span>）、等級、具體證據及評語／改善建議。</li>
+<li value="3">具體證據至少指出文件類型與日期；資料足夠時，簡要指出相關文字、版本差異或臨床事件。</li>
+<li value="4">不得只輸出分數而沒有證據；不得以「內容完整」「建議加強」等空泛語句取代具體評語。</li>
+<li value="5">同時提供各領域小計、病歷品質總分、整體等級、主治醫師指正積分，以及優點、優先改善事項與病人安全警訊。</li>
+</ol></section>
+<section id="inventory" class="block"><h2><span class="h-idx">§</span>審查前資料盤點</h2><p>先列出本次實際收到的資料類型與日期範圍，包括：出院診斷、出院摘要、Admission note學員版／主治版、Problems list、Progress notes、醫囑、Transfer／Acceptance note、Weekly summary、會診、手術相關紀錄、同意書、全人照護教育紀錄及其他資料。若需計算主治醫師指正積分，另確認每本病歷的科別、主治醫師、審查期間及病歷識別碼。未提供的資料不得視為病歷未書寫。</p>
+<div class="callout"><span class="cl-label">題目適用範圍</span><p>本版不做角色排除。第1至第35項對所有病歷一律適用，不論書寫者為主治醫師或學員AB類／A類／B類。各題只能評為1–5、<span class="tok">NA</span>或<span class="tok">NE</span>。第30–32項無手術時依規定標示<span class="tok">NA</span>；第33、35項缺少必要版本時標示<span class="tok">NE</span>。</p></div></section>
+<section id="scale" class="block"><h2><span class="h-idx">§</span>五等級共同評分原則</h2><ol class="steps">
+<li value="1">5分（卓越）：完整、正確、一致，且展現整合、臨床推理、風險辨識或照護銜接；可作為教學示範。不得僅因「沒有明顯錯誤」即給5分。</li>
+<li value="2">4分（良好）：核心內容完整正確，僅有少量不影響病情理解、病人安全或照護銜接的次要瑕疵。</li>
+<li value="3">3分（合格）：達基本要求，主要內容可辨識，但仍有若干缺漏、表達不夠精確、整合不足或臨床推理較簡略。3分是基本合格基準，不是低分。</li>
+<li value="4">2分（待改善）：有重要缺漏、不一致、過度複製或不合理之處，已影響病情理解、決策可追溯性、教學價值或照護銜接。</li>
+<li value="5">1分（不合格）：關鍵內容缺失、明顯錯誤、重大矛盾或存在病人安全風險，無法支持安全照護。</li>
+</ol>
+<div class="callout key"><span class="cl-label">評分起點</span><p>每一適用項目均由3分基準開始。依證據向上或向下調整；5分必須有「超越基本合格」的明確證據。</p></div>
+<div class="callout warn"><span class="cl-label">禁止預設高分</span><p>不得先給滿分再找扣分理由；也不得因紀錄篇幅長、格式完整或沒有發現錯字，就直接給4分或5分。</p></div>
+<div class="callout warn"><span class="cl-label">安全上限</span><p>凡項目定義為涉及病人安全、關鍵診斷、重大處置或照護銜接者，如存在重大錯誤或缺漏，該項應給1分；若任何一項因病人安全關鍵錯誤得到1分，整體等級最高為第2級「待改善」。</p></div></section>
+<section id="na-ne" class="block"><h2><span class="h-idx">§</span>NA、NE與1分的區分</h2><ol class="steps">
+<li value="1"><span class="tok">NA</span>（不適用）：臨床情境不存在，且已有足夠資料確認不需要該項，例如未接受手術、非癌症個案或無轉科。<span class="tok">NA</span>不計入分子與分母。</li>
+<li value="2"><span class="tok">NE</span>（無法評估）：本次提供資料不足，無法判定該項是否完成，例如缺少學員版、主治版、手術紀錄或必要的比較版本。<span class="tok">NE</span>不計入分子與分母，但必須明確列出缺少資料。</li>
+<li value="3">1分（不合格）：該項確實適用，且從提供資料可確認內容缺失、嚴重錯誤或有安全風險。不得把未提供資料直接判為1分，也不得把已確認缺失改標為<span class="tok">NE</span>。</li>
+</ol>
+<p>若<span class="tok">NE</span>超過該審查角色適用題數的20%，仍可列出已評項目分數，但整體等級必須標示「資料不足，暫不分級」，不得用於跨病歷排名。</p></section>
+<section id="evidence" class="block"><h2><span class="h-idx">§</span>證據與版本比對原則</h2><ol class="steps">
+<li value="1">每項只使用該項指定的主要查核證據；必要時才引用其他文件交叉核對。</li>
+<li value="2">若文件間矛盾，必須指出文件名稱、日期與矛盾內容，不得任選一份作結論。</li>
+<li value="3">第8項、第33項與第35項須依各題所需文件實際比對學員原始版本、主治醫師修訂版本及相關最終文件；缺少必要版本時標示<span class="tok">NE</span>。第33項須依日期逐篇比較Progress Note。</li>
+<li value="4">文字相同不等於正確；需同時檢查內容是否與客觀資料、醫囑、病程與處置一致。</li>
+</ol></section>
+
+<section id="items" class="block wide">
+  <h2><span class="h-idx">§</span>35項病歷品質查核內容與五等級錨點</h2>
+  <div class="toolbar">
+    <input id="q" type="search" placeholder="搜尋項目、關鍵字（例如：Transfer、同意書、NE）" aria-label="搜尋查核項目">
+    <div class="chips" role="group" aria-label="篩選">
+      <button class="chip on" data-f="all">全部 35 項</button>
+      <button class="chip" data-f="na">可標示 NA</button>
+      <button class="chip" data-f="ver">需版本比對</button>
+      <button class="chip" data-f="vs">主治醫師指正積分</button>
+    </div>
+    <div class="tool-r"><button id="toggleAll" class="ghost">全部收合</button></div>
+  </div>
+  <nav class="jump" aria-label="跳至項目"><a href="#item-1">1</a><a href="#item-2">2</a><a href="#item-3">3</a><a href="#item-4">4</a><a href="#item-5">5</a><a href="#item-6">6</a><a href="#item-7">7</a><a href="#item-8">8</a><a href="#item-9">9</a><a href="#item-10">10</a><a href="#item-11">11</a><a href="#item-12">12</a><a href="#item-13">13</a><a href="#item-14">14</a><a href="#item-15">15</a><a href="#item-16">16</a><a href="#item-17">17</a><a href="#item-18">18</a><a href="#item-19">19</a><a href="#item-20">20</a><a href="#item-21">21</a><a href="#item-22">22</a><a href="#item-23">23</a><a href="#item-24">24</a><a href="#item-25">25</a><a href="#item-26">26</a><a href="#item-27">27</a><a href="#item-28">28</a><a href="#item-29">29</a><a href="#item-30">30</a><a href="#item-31">31</a><a href="#item-32">32</a><a href="#item-33">33</a><a href="#item-34">34</a><a href="#item-35">35</a></nav>
+  <p id="count" class="count"></p>
+  <div id="itemList">
+<article class="item" id="item-1" data-tags="">
+  <header class="item-head" role="button" tabindex="0" aria-expanded="true">
+    <span class="item-no">01</span>
+    <div class="item-q"><h3>出院診斷是否依主要、次要診斷排序，並完整納入住院期間重要診斷、併發症與手術／處置名稱？</h3><div class="tags"></div></div>
+    <span class="chev" aria-hidden="true"></span>
+  </header>
+  <div class="item-body">
+    <div class="anchors"><div class="anchor s5"><div class="score"><b>5</b><span>卓越</span></div><p>主要診斷排序正確；所有影響治療、病情嚴重度、併發症或照護銜接的重要診斷及手術／處置均完整且用語精確，與全住院病程一致。</p></div><div class="anchor s4"><div class="score"><b>4</b><span>良好</span></div><p>主要診斷與重要次要診斷完整，僅遺漏一項低影響診斷或有輕微用詞／排序瑕疵，不影響病情理解與編碼。</p></div><div class="anchor s3"><div class="score"><b>3</b><span>合格</span></div><p>主要診斷及多數重要診斷可辨識，但有 1–2 項臨床相關缺漏、排序不夠精確或文字錯誤；尚無重大矛盾。</p></div><div class="anchor s2"><div class="score"><b>2</b><span>待改善</span></div><p>遺漏重要併發症、處置或可明顯反映病情嚴重度之診斷；或排序／名稱錯誤已影響病程理解。</p></div><div class="anchor s1"><div class="score"><b>1</b><span>不合格</span></div><p>主要診斷錯誤或缺失，或多項重大診斷／手術遺漏，並與病程有嚴重矛盾。</p></div></div>
+    <dl class="meta">
+      <div><dt>主要查核證據</dt><dd>出院診斷、出院摘要、ICU／病房轉出紀錄、手術與處置紀錄。</dd></div>
+      <div><dt>適用性</dt><dd>原則上適用；若本次未提供判定所需資料，依<span class="tok">NE</span>規則處理。</dd></div>
+    </dl>
+    
+  </div>
+</article>
+<article class="item" id="item-2" data-tags="na">
+  <header class="item-head" role="button" tabindex="0" aria-expanded="true">
+    <span class="item-no">02</span>
+    <div class="item-q"><h3>癌症病人是否正確記載 TNM、期別或該癌別適用的分類？</h3><div class="tags"><span class="tag na">可標示 NA</span></div></div>
+    <span class="chev" aria-hidden="true"></span>
+  </header>
+  <div class="item-body">
+    <div class="anchors"><div class="anchor s5"><div class="score"><b>5</b><span>卓越</span></div><p>完整記載適用分期系統、各分期元素、總期別、臨床／病理分期屬性及主要依據或日期，且彼此一致。</p></div><div class="anchor s4"><div class="score"><b>4</b><span>良好</span></div><p>TNM／其他適用分類與總期別正確完整，僅缺少分期屬性、日期或一項非關鍵依據。</p></div><div class="anchor s3"><div class="score"><b>3</b><span>合格</span></div><p>可辨識核心期別，但 TNM／其他分類不完整或未說明依據；仍足以理解治療階段。</p></div><div class="anchor s2"><div class="score"><b>2</b><span>待改善</span></div><p>僅有模糊或部分分期，或分期內容彼此不一致，已影響治療脈絡判讀。</p></div><div class="anchor s1"><div class="score"><b>1</b><span>不合格</span></div><p>有分期需求卻完全未記載，或分期明顯錯誤。</p></div></div>
+    <dl class="meta">
+      <div><dt>主要查核證據</dt><dd>出院診斷、病理、影像、腫瘤科紀錄及分期依據。</dd></div>
+      <div><dt>適用性</dt><dd>非癌症個案，或該次住院與既有癌症無關且無分期需求時標示 <span class="tok">NA</span>，不得給 0 分。</dd></div>
+    </dl>
+    
+  </div>
+</article>
+<article class="item" id="item-3" data-tags="">
+  <header class="item-head" role="button" tabindex="0" aria-expanded="true">
+    <span class="item-no">03</span>
+    <div class="item-q"><h3>出院摘要是否精簡且完整呈現住院原因、診斷、診療計畫、重要決策與截至出院的診療經過？</h3><div class="tags"></div></div>
+    <span class="chev" aria-hidden="true"></span>
+  </header>
+  <div class="item-body">
+    <div class="anchors"><div class="anchor s5"><div class="score"><b>5</b><span>卓越</span></div><p>內容精簡、高訊息密度且具清楚時間軸；完整整合住院原因、重要診斷、關鍵檢查、治療決策、反應、併發症、未解決問題與出院安排，無矛盾或冗餘。</p></div><div class="anchor s4"><div class="score"><b>4</b><span>良好</span></div><p>核心內容完整且易讀，僅有少量不影響理解的冗詞、次要細節缺漏或文字瑕疵。</p></div><div class="anchor s3"><div class="score"><b>3</b><span>合格</span></div><p>住院原因、主要診斷與主要治療經過可辨識，但臨床推理、時間軸或出院銜接較簡略。</p></div><div class="anchor s2"><div class="score"><b>2</b><span>待改善</span></div><p>多項重要內容缺漏、時間軸混亂、過度複製或有重要矛盾，需回查多份紀錄才能理解病程。</p></div><div class="anchor s1"><div class="score"><b>1</b><span>不合格</span></div><p>摘要缺失、幾乎無法使用，或與實際住院病程嚴重不符。</p></div></div>
+    <dl class="meta">
+      <div><dt>主要查核證據</dt><dd>出院摘要與全住院病程。</dd></div>
+      <div><dt>適用性</dt><dd>原則上適用；若本次未提供判定所需資料，依<span class="tok">NE</span>規則處理。</dd></div>
+    </dl>
+    
+  </div>
+</article>
+<article class="item" id="item-4" data-tags="">
+  <header class="item-head" role="button" tabindex="0" aria-expanded="true">
+    <span class="item-no">04</span>
+    <div class="item-q"><h3>出院狀態與去向是否正確、具體且足以支持後續照護？</h3><div class="tags"></div></div>
+    <span class="chev" aria-hidden="true"></span>
+  </header>
+  <div class="item-body">
+    <div class="anchors"><div class="anchor s5"><div class="score"><b>5</b><span>卓越</span></div><p>具體記載臨床與功能狀態、重要生命支持／管路、未解決問題、出院去向及需要的照護層級，且與其他紀錄一致。</p></div><div class="anchor s4"><div class="score"><b>4</b><span>良好</span></div><p>出院狀態與去向正確且具體，僅缺少一項次要細節。</p></div><div class="anchor s3"><div class="score"><b>3</b><span>合格</span></div><p>狀態基本正確但偏概括，例如僅寫 stable；仍可由上下文判斷去向與主要狀況。</p></div><div class="anchor s2"><div class="score"><b>2</b><span>待改善</span></div><p>描述過度模糊、重要狀態缺漏或與病程有明顯不一致。</p></div><div class="anchor s1"><div class="score"><b>1</b><span>不合格</span></div><p>出院狀態／去向錯誤、缺失，或可能造成不安全的照護銜接。</p></div></div>
+    <dl class="meta">
+      <div><dt>主要查核證據</dt><dd>出院摘要、出院當日紀錄、護理出院紀錄及轉銜資料。</dd></div>
+      <div><dt>適用性</dt><dd>原則上適用；若本次未提供判定所需資料，依<span class="tok">NE</span>規則處理。</dd></div>
+    </dl>
+    
+  </div>
+</article>
+<article class="item" id="item-5" data-tags="na">
+  <header class="item-head" role="button" tabindex="0" aria-expanded="true">
+    <span class="item-no">05</span>
+    <div class="item-q"><h3>如有手術治療，手術日期、名稱、方式與關鍵內容是否完整一致？</h3><div class="tags"><span class="tag na">可標示 NA</span></div></div>
+    <span class="chev" aria-hidden="true"></span>
+  </header>
+  <div class="item-body">
+    <div class="anchors"><div class="anchor s5"><div class="score"><b>5</b><span>卓越</span></div><p>日期、正式手術名稱、術式／途徑、關鍵術中發現及重要併行處置均完整，且與手術紀錄一致。</p></div><div class="anchor s4"><div class="score"><b>4</b><span>良好</span></div><p>日期與主要術式完整正確，僅缺一項不影響病程理解的次要細節。</p></div><div class="anchor s3"><div class="score"><b>3</b><span>合格</span></div><p>可辨識手術日期與主要術式，但術式細節或術中關鍵資訊略有缺漏。</p></div><div class="anchor s2"><div class="score"><b>2</b><span>待改善</span></div><p>日期、術式或重要內容有缺漏／不一致，影響病程判讀。</p></div><div class="anchor s1"><div class="score"><b>1</b><span>不合格</span></div><p>已手術卻未記載，或日期／術式明顯錯誤。</p></div></div>
+    <dl class="meta">
+      <div><dt>主要查核證據</dt><dd>出院摘要、手術紀錄、麻醉紀錄及醫囑。</dd></div>
+      <div><dt>適用性</dt><dd>此次住院無手術治療時標示 <span class="tok">NA</span>。</dd></div>
+    </dl>
+    
+  </div>
+</article>
+<article class="item" id="item-6" data-tags="na">
+  <header class="item-head" role="button" tabindex="0" aria-expanded="true">
+    <span class="item-no">06</span>
+    <div class="item-q"><h3>如有住院併發症，是否完整記載其發生時間、嚴重度、處置與結果？</h3><div class="tags"><span class="tag na">可標示 NA</span></div></div>
+    <span class="chev" aria-hidden="true"></span>
+  </header>
+  <div class="item-body">
+    <div class="anchors"><div class="anchor s5"><div class="score"><b>5</b><span>卓越</span></div><p>所有重要併發症均有清楚時間軸、臨床影響、評估、處置、反應與出院時狀態。</p></div><div class="anchor s4"><div class="score"><b>4</b><span>良好</span></div><p>重要併發症皆有記載，僅缺少一項次要追蹤或細節。</p></div><div class="anchor s3"><div class="score"><b>3</b><span>合格</span></div><p>主要併發症可辨識並有基本處置，但嚴重度、結果或時間軸較簡略。</p></div><div class="anchor s2"><div class="score"><b>2</b><span>待改善</span></div><p>重要併發症記載不完整、前後矛盾或缺少處置／結果。</p></div><div class="anchor s1"><div class="score"><b>1</b><span>不合格</span></div><p>明確發生重大併發症卻未記載，或內容嚴重錯誤。</p></div></div>
+    <dl class="meta">
+      <div><dt>主要查核證據</dt><dd>出院摘要、病程紀錄、檢查結果及處置紀錄。</dd></div>
+      <div><dt>適用性</dt><dd>經完整病歷確認無併發症時標示 <span class="tok">NA</span>；不可僅因摘要未寫而推定 <span class="tok">NA</span>。</dd></div>
+    </dl>
+    
+  </div>
+</article>
+<article class="item" id="item-7" data-tags="">
+  <header class="item-head" role="button" tabindex="0" aria-expanded="true">
+    <span class="item-no">07</span>
+    <div class="item-q"><h3>檢驗與檢查結果是否以臨床重點、趨勢與結論呈現，並避免不必要的全盤貼上？</h3><div class="tags"></div></div>
+    <span class="chev" aria-hidden="true"></span>
+  </header>
+  <div class="item-body">
+    <div class="anchors"><div class="anchor s5"><div class="score"><b>5</b><span>卓越</span></div><p>只摘錄與診斷及決策相關的關鍵結果，適度呈現趨勢、比較與臨床意義；無報告全文、無關欄位或醫師縮寫等噪音。</p></div><div class="anchor s4"><div class="score"><b>4</b><span>良好</span></div><p>結果選擇適當且聚焦，僅有少量冗餘或缺少一處趨勢整合。</p></div><div class="anchor s3"><div class="score"><b>3</b><span>合格</span></div><p>大多為相關結果，但偏列表式、趨勢整合不足或夾有少量不必要內容。</p></div><div class="anchor s2"><div class="score"><b>2</b><span>待改善</span></div><p>多筆無關資料、整段報告貼上或重要結果被冗餘內容掩蓋。</p></div><div class="anchor s1"><div class="score"><b>1</b><span>不合格</span></div><p>幾乎僅為原始資料傾倒、關鍵結果缺失，或摘要結果具誤導性。</p></div></div>
+    <dl class="meta">
+      <div><dt>主要查核證據</dt><dd>出院摘要、檢驗／影像／心電圖／病理／特殊檢查報告。</dd></div>
+      <div><dt>適用性</dt><dd>原則上適用；若本次未提供判定所需資料，依<span class="tok">NE</span>規則處理。</dd></div>
+    </dl>
+    
+  </div>
+</article>
+<article class="item" id="item-8" data-tags="na ne ver">
+  <header class="item-head" role="button" tabindex="0" aria-expanded="true">
+    <span class="item-no">08</span>
+    <div class="item-q"><h3>主治醫師已修正之入院紀錄錯誤，是否又在出院摘要重現？</h3><div class="tags"><span class="tag na">可標示 NA</span><span class="tag ne">缺版本 → NE</span><span class="tag ver">需版本比對</span></div></div>
+    <span class="chev" aria-hidden="true"></span>
+  </header>
+  <div class="item-body">
+    <div class="anchors"><div class="anchor s5"><div class="score"><b>5</b><span>卓越</span></div><p>所有實質修正均正確反映於出院摘要，舊錯誤未重現，且摘要與最終病程一致。</p></div><div class="anchor s4"><div class="score"><b>4</b><span>良好</span></div><p>僅 1 處輕微、無臨床影響的舊錯誤或文字版本重現。</p></div><div class="anchor s3"><div class="score"><b>3</b><span>合格</span></div><p>有 2 處輕微舊錯誤，或 1 處中度錯誤重現，但未造成重大安全風險。</p></div><div class="anchor s2"><div class="score"><b>2</b><span>待改善</span></div><p>有多處舊錯誤，或 1 處臨床重要錯誤重現，已影響病程理解。</p></div><div class="anchor s1"><div class="score"><b>1</b><span>不合格</span></div><p>重大／安全關鍵錯誤再次出現，或出院摘要大量沿用未修正版。</p></div></div>
+    <dl class="meta">
+      <div><dt>主要查核證據</dt><dd>入院紀錄學員版、主治醫師版與出院摘要三方逐項比對。</dd></div>
+      <div><dt>適用性</dt><dd>學員版未提供時標示 <span class="tok">NE</span>；主治版無實質修正且資料完整時，此項標示 <span class="tok">NA</span>，由第35項另評教學修訂。</dd></div>
+    </dl>
+    
+  </div>
+</article>
+<article class="item" id="item-9" data-tags="">
+  <header class="item-head" role="button" tabindex="0" aria-expanded="true">
+    <span class="item-no">09</span>
+    <div class="item-q"><h3>入院紀錄各必要欄位是否完整正確，且主訴、現病史、系統回顧、身體檢查、臆斷與計畫彼此對應？</h3><div class="tags"></div></div>
+    <span class="chev" aria-hidden="true"></span>
+  </header>
+  <div class="item-body">
+    <div class="anchors"><div class="anchor s5"><div class="score"><b>5</b><span>卓越</span></div><p>必要欄位完整正確；陽性與關鍵陰性資料聚焦；臆斷與計畫可由病史、檢查及客觀資料清楚推導。</p></div><div class="anchor s4"><div class="score"><b>4</b><span>良好</span></div><p>核心欄位完整且相互一致，僅有 1–2 項次要缺漏或輕微文字瑕疵。</p></div><div class="anchor s3"><div class="score"><b>3</b><span>合格</span></div><p>多數必要資訊可辨識，但有數項次要缺漏、內容偏制式或診療計畫較簡略；無重大矛盾。</p></div><div class="anchor s2"><div class="score"><b>2</b><span>待改善</span></div><p>多處欄位缺漏／不一致，或重要陽性資料未連結到臆斷與計畫。</p></div><div class="anchor s1"><div class="score"><b>1</b><span>不合格</span></div><p>關鍵病史、身體檢查或臆斷／計畫缺失或嚴重錯誤，無法支持安全的初始照護。</p></div></div>
+    <dl class="meta">
+      <div><dt>主要查核證據</dt><dd>入院紀錄主治醫師版；必要時對照急診紀錄、客觀資料與初始醫囑。</dd></div>
+      <div><dt>適用性</dt><dd>原則上適用；若本次未提供判定所需資料，依<span class="tok">NE</span>規則處理。</dd></div>
+    </dl>
+    
+  </div>
+</article>
+<article class="item" id="item-10" data-tags="">
+  <header class="item-head" role="button" tabindex="0" aria-expanded="true">
+    <span class="item-no">10</span>
+    <div class="item-q"><h3>是否完整記載藥物／物質過敏與吸菸、飲酒、檳榔使用情形？</h3><div class="tags"></div></div>
+    <span class="chev" aria-hidden="true"></span>
+  </header>
+  <div class="item-body">
+    <div class="anchors"><div class="anchor s5"><div class="score"><b>5</b><span>卓越</span></div><p>四類均明確記載有／無；有暴露者另記種類、量、頻率、期間／戒除時間，過敏者記反應型態與嚴重度。</p></div><div class="anchor s4"><div class="score"><b>4</b><span>良好</span></div><p>四類均有明確狀態，僅缺一項非關鍵暴露細節。</p></div><div class="anchor s3"><div class="score"><b>3</b><span>合格</span></div><p>過敏史及多數物質使用狀態已記載，但 1–2 類缺漏或細節不足。</p></div><div class="anchor s2"><div class="score"><b>2</b><span>待改善</span></div><p>多類缺漏，或僅寫「否認不良嗜好」而無法確認各項；過敏資訊不完整。</p></div><div class="anchor s1"><div class="score"><b>1</b><span>不合格</span></div><p>藥物過敏史缺失／錯誤，或相關紀錄嚴重不足並可能影響用藥安全。</p></div></div>
+    <dl class="meta">
+      <div><dt>主要查核證據</dt><dd>入院紀錄個人史與過敏史。</dd></div>
+      <div><dt>適用性</dt><dd>原則上適用；若本次未提供判定所需資料，依<span class="tok">NE</span>規則處理。</dd></div>
+    </dl>
+    
+  </div>
+</article>
+<article class="item" id="item-11" data-tags="">
+  <header class="item-head" role="button" tabindex="0" aria-expanded="true">
+    <span class="item-no">11</span>
+    <div class="item-q"><h3>是否依臨床情境記載職業、家族、旅行及特殊接觸史？</h3><div class="tags"></div></div>
+    <span class="chev" aria-hidden="true"></span>
+  </header>
+  <div class="item-body">
+    <div class="anchors"><div class="anchor s5"><div class="score"><b>5</b><span>卓越</span></div><p>四類皆有明確狀態，且針對本次疾病補充相關暴露、時間、地點、關係人或遺傳風險。</p></div><div class="anchor s4"><div class="score"><b>4</b><span>良好</span></div><p>四類核心狀態完整，僅缺一項低相關細節。</p></div><div class="anchor s3"><div class="score"><b>3</b><span>合格</span></div><p>至少三類可辨識，或雖有部分缺漏但已涵蓋本次疾病最相關的風險。</p></div><div class="anchor s2"><div class="score"><b>2</b><span>待改善</span></div><p>僅 1–2 類有記錄，或明顯漏掉與本次疾病高度相關的暴露。</p></div><div class="anchor s1"><div class="score"><b>1</b><span>不合格</span></div><p>四類幾乎皆未記載，或因關鍵暴露缺漏而影響鑑別診斷／感染管制。</p></div></div>
+    <dl class="meta">
+      <div><dt>主要查核證據</dt><dd>入院紀錄之職業史、家族史、旅遊史與接觸史。</dd></div>
+      <div><dt>適用性</dt><dd>原則上適用；若本次未提供判定所需資料，依<span class="tok">NE</span>規則處理。</dd></div>
+    </dl>
+    
+  </div>
+</article>
+<article class="item" id="item-12" data-tags="">
+  <header class="item-head" role="button" tabindex="0" aria-expanded="true">
+    <span class="item-no">12</span>
+    <div class="item-q"><h3>Assessment 的鑑別診斷、臆斷與 Plan 是否展現合理且可追溯的臨床思考？</h3><div class="tags"></div></div>
+    <span class="chev" aria-hidden="true"></span>
+  </header>
+  <div class="item-body">
+    <div class="anchors"><div class="anchor s5"><div class="score"><b>5</b><span>卓越</span></div><p>問題表述精確，鑑別診斷有優先序與支持／反對證據；計畫逐項回應診斷、檢查、治療、監測與再評估條件。</p></div><div class="anchor s4"><div class="score"><b>4</b><span>良好</span></div><p>臆斷與計畫合理完整，僅有次要鑑別或再評估細節不足。</p></div><div class="anchor s3"><div class="score"><b>3</b><span>合格</span></div><p>主要臆斷與基本計畫合理，但鑑別診斷、理由或監測／追蹤較簡略。</p></div><div class="anchor s2"><div class="score"><b>2</b><span>待改善</span></div><p>鑑別診斷不足，計畫與資料連結薄弱或有多項不合理之處。</p></div><div class="anchor s1"><div class="score"><b>1</b><span>不合格</span></div><p>缺乏可用的 assessment／plan，或決策明顯不合理並具安全風險。</p></div></div>
+    <dl class="meta">
+      <div><dt>主要查核證據</dt><dd>入院紀錄之 assessment／impression／plan，對照病史、檢查與初始醫囑。</dd></div>
+      <div><dt>適用性</dt><dd>原則上適用；若本次未提供判定所需資料，依<span class="tok">NE</span>規則處理。</dd></div>
+    </dl>
+    
+  </div>
+</article>
+<article class="item" id="item-13" data-tags="">
+  <header class="item-head" role="button" tabindex="0" aria-expanded="true">
+    <span class="item-no">13</span>
+    <div class="item-q"><h3>ROS 與身體檢查是否一致，且 positive finding 有具體說明而非僅以「＋</h3><div class="tags"></div></div>
+    <span class="chev" aria-hidden="true"></span>
+  </header>
+  <div class="item-body">
+    <div class="anchors"><div class="anchor s5"><div class="score"><b>5</b><span>卓越</span></div><p>ROS 與 PE 對應一致；所有相關陽性及關鍵陰性發現均有部位、性質或程度等具體描述。</p></div><div class="anchor s4"><div class="score"><b>4</b><span>良好</span></div><p>整體一致且描述具體，僅有 1 處輕微不一致或細節不足。</p></div><div class="anchor s3"><div class="score"><b>3</b><span>合格</span></div><p>大致一致，但有 2–3 處輕微不一致、制式內容或一處陽性發現描述不足。</p></div><div class="anchor s2"><div class="score"><b>2</b><span>待改善</span></div><p>多處矛盾，或多個 positive finding 僅寫符號而無說明。</p></div><div class="anchor s1"><div class="score"><b>1</b><span>不合格</span></div><p>嚴重矛盾／明顯錯誤，致使疾病狀態無法可信判讀。</p></div></div>
+    <dl class="meta">
+      <div><dt>主要查核證據</dt><dd>入院紀錄之 ROS 與 PE，必要時對照其他初始紀錄。</dd></div>
+      <div><dt>適用性</dt><dd>原則上適用；若本次未提供判定所需資料，依<span class="tok">NE</span>規則處理。</dd></div>
+    </dl>
+    
+  </div>
+</article>
+<article class="item" id="item-14" data-tags="">
+  <header class="item-head" role="button" tabindex="0" aria-expanded="true">
+    <span class="item-no">14</span>
+    <div class="item-q"><h3>問題導向表是否依住院期間實際問題依序建立並持續更新？</h3><div class="tags"></div></div>
+    <span class="chev" aria-hidden="true"></span>
+  </header>
+  <div class="item-body">
+    <div class="anchors"><div class="anchor s5"><div class="score"><b>5</b><span>卓越</span></div><p>所有重要 active／resolved problems 均依發生順序及時建立、命名精確並隨病程更新。</p></div><div class="anchor s4"><div class="score"><b>4</b><span>良好</span></div><p>涵蓋至少 90% 重要問題，僅一項低影響問題延遲或未更新。</p></div><div class="anchor s3"><div class="score"><b>3</b><span>合格</span></div><p>涵蓋約 70–89% 重要問題；主要問題完整，但次要問題或狀態更新不足。</p></div><div class="anchor s2"><div class="score"><b>2</b><span>待改善</span></div><p>僅涵蓋約 30–69% 問題，或有重要問題延遲／漏列。</p></div><div class="anchor s1"><div class="score"><b>1</b><span>不合格</span></div><p>問題表缺失、幾乎未使用，或涵蓋低於 30% 且無法反映病程。</p></div></div>
+    <dl class="meta">
+      <div><dt>主要查核證據</dt><dd>Problems list 與全住院病程。</dd></div>
+      <div><dt>適用性</dt><dd>原則上適用；若本次未提供判定所需資料，依<span class="tok">NE</span>規則處理。</dd></div>
+    </dl>
+    
+  </div>
+</article>
+<article class="item" id="item-15" data-tags="">
+  <header class="item-head" role="button" tabindex="0" aria-expanded="true">
+    <span class="item-no">15</span>
+    <div class="item-q"><h3>各問題的起始與結束日期是否正確註明並隨狀態更新？</h3><div class="tags"></div></div>
+    <span class="chev" aria-hidden="true"></span>
+  </header>
+  <div class="item-body">
+    <div class="anchors"><div class="anchor s5"><div class="score"><b>5</b><span>卓越</span></div><p>所有問題均有正確起始日期；已解決問題有結束日期或 resolved 狀態，且日期與病程一致。</p></div><div class="anchor s4"><div class="score"><b>4</b><span>良好</span></div><p>至少 90% 日期完整正確，僅一項次要日期缺漏。</p></div><div class="anchor s3"><div class="score"><b>3</b><span>合格</span></div><p>約 70–89% 日期可辨識；主要問題日期正確，但部分次要問題未更新。</p></div><div class="anchor s2"><div class="score"><b>2</b><span>待改善</span></div><p>僅約 30–69% 日期完整，或重要問題日期不正確。</p></div><div class="anchor s1"><div class="score"><b>1</b><span>不合格</span></div><p>日期幾乎皆缺失／錯誤，或問題表本身不存在。</p></div></div>
+    <dl class="meta">
+      <div><dt>主要查核證據</dt><dd>Problems list 與問題發生／解決的病程日期。</dd></div>
+      <div><dt>適用性</dt><dd>原則上適用；若本次未提供判定所需資料，依<span class="tok">NE</span>規則處理。</dd></div>
+    </dl>
+    
+  </div>
+</article>
+<article class="item" id="item-16" data-tags="">
+  <header class="item-head" role="button" tabindex="0" aria-expanded="true">
+    <span class="item-no">16</span>
+    <div class="item-q"><h3>Problems list 與 Progress note 的問題、狀態及優先序是否相互對應？</h3><div class="tags"></div></div>
+    <span class="chev" aria-hidden="true"></span>
+  </header>
+  <div class="item-body">
+    <div class="anchors"><div class="anchor s5"><div class="score"><b>5</b><span>卓越</span></div><p>兩者完整對應；新增、惡化、改善及解決問題均同步更新，優先序符合臨床狀態。</p></div><div class="anchor s4"><div class="score"><b>4</b><span>良好</span></div><p>主要問題均一致，僅一項低影響狀態更新稍有落差。</p></div><div class="anchor s3"><div class="score"><b>3</b><span>合格</span></div><p>核心問題大致一致，但有數項次要落差或更新延遲。</p></div><div class="anchor s2"><div class="score"><b>2</b><span>待改善</span></div><p>多項重要問題未對應、狀態矛盾或優先序不合理。</p></div><div class="anchor s1"><div class="score"><b>1</b><span>不合格</span></div><p>兩者嚴重脫節，或任一必要紀錄缺失而無法支持問題導向照護。</p></div></div>
+    <dl class="meta">
+      <div><dt>主要查核證據</dt><dd>Problems list 與每日／事件性 progress notes。</dd></div>
+      <div><dt>適用性</dt><dd>原則上適用；若本次未提供判定所需資料，依<span class="tok">NE</span>規則處理。</dd></div>
+    </dl>
+    
+  </div>
+</article>
+<article class="item" id="item-17" data-tags="">
+  <header class="item-head" role="button" tabindex="0" aria-expanded="true">
+    <span class="item-no">17</span>
+    <div class="item-q"><h3>每日病程是否以 POMR 方式逐一評估 active problems、提出計畫並保持前後連貫？</h3><div class="tags"></div></div>
+    <span class="chev" aria-hidden="true"></span>
+  </header>
+  <div class="item-body">
+    <div class="anchors"><div class="anchor s5"><div class="score"><b>5</b><span>卓越</span></div><p>每個 active problem 均有當日狀態、支持資料、臨床判斷、處置與追蹤；能看出治療反應及計畫調整。</p></div><div class="anchor s4"><div class="score"><b>4</b><span>良好</span></div><p>主要問題均有實質評估與計畫，僅一項次要問題或少數日期略簡。</p></div><div class="anchor s3"><div class="score"><b>3</b><span>合格</span></div><p>核心問題有基本評估與計畫，但部分內容偏列表、重複資料或前後連結不足。</p></div><div class="anchor s2"><div class="score"><b>2</b><span>待改善</span></div><p>多個 active problems 僅列診斷／檢查，缺乏評估或計畫，連貫性差。</p></div><div class="anchor s1"><div class="score"><b>1</b><span>不合格</span></div><p>幾乎無問題導向評估，或紀錄無法支持實際照護。</p></div></div>
+    <dl class="meta">
+      <div><dt>主要查核證據</dt><dd>每日 progress notes 與 problems list。</dd></div>
+      <div><dt>適用性</dt><dd>原則上適用；若本次未提供判定所需資料，依<span class="tok">NE</span>規則處理。</dd></div>
+    </dl>
+    
+  </div>
+</article>
+<article class="item" id="item-18" data-tags="">
+  <header class="item-head" role="button" tabindex="0" aria-expanded="true">
+    <span class="item-no">18</span>
+    <div class="item-q"><h3>重要新醫囑、變更或事件是否在 Progress note 有相對應的臨床記錄？</h3><div class="tags"></div></div>
+    <span class="chev" aria-hidden="true"></span>
+  </header>
+  <div class="item-body">
+    <div class="anchors"><div class="anchor s5"><div class="score"><b>5</b><span>卓越</span></div><p>所有重要醫囑與變更均在合理時間內記錄其適應症、考量與後續監測。</p></div><div class="anchor s4"><div class="score"><b>4</b><span>良好</span></div><p>至少 90% 重要醫囑有對應紀錄，僅一項低風險項目說明略簡。</p></div><div class="anchor s3"><div class="score"><b>3</b><span>合格</span></div><p>約 70–89% 有對應；核心處置可追溯，但部分理由或監測未寫。</p></div><div class="anchor s2"><div class="score"><b>2</b><span>待改善</span></div><p>僅約 30–69% 有對應，或遺漏一項高風險／高影響醫囑的理由。</p></div><div class="anchor s1"><div class="score"><b>1</b><span>不合格</span></div><p>低於 30% 有對應、幾乎無法追溯，或關鍵高風險醫囑完全無紀錄。</p></div></div>
+    <dl class="meta">
+      <div><dt>主要查核證據</dt><dd>醫囑單、用藥／處置時間與 progress notes 交叉比對。</dd></div>
+      <div><dt>適用性</dt><dd>原則上適用；若本次未提供判定所需資料，依<span class="tok">NE</span>規則處理。</dd></div>
+    </dl>
+    
+  </div>
+</article>
+<article class="item" id="item-19" data-tags="na">
+  <header class="item-head" role="button" tabindex="0" aria-expanded="true">
+    <span class="item-no">19</span>
+    <div class="item-q"><h3>重大／侵襲性檢查與特殊治療是否記載其必要性、臨床背景與合理性？</h3><div class="tags"><span class="tag na">可標示 NA</span></div></div>
+    <span class="chev" aria-hidden="true"></span>
+  </header>
+  <div class="item-body">
+    <div class="anchors"><div class="anchor s5"><div class="score"><b>5</b><span>卓越</span></div><p>所有重大檢查或治療均清楚記錄適應症、替代方案或前置評估、預期目的及結果如何影響後續決策。</p></div><div class="anchor s4"><div class="score"><b>4</b><span>良好</span></div><p>所有主要處置皆有合理說明，僅少數次要決策連結略簡。</p></div><div class="anchor s3"><div class="score"><b>3</b><span>合格</span></div><p>主要適應症可辨識，但臨床理由、風險效益或後續決策連結較簡略。</p></div><div class="anchor s2"><div class="score"><b>2</b><span>待改善</span></div><p>多項重大處置缺乏理由，或無法由紀錄判斷其合理性。</p></div><div class="anchor s1"><div class="score"><b>1</b><span>不合格</span></div><p>關鍵侵襲性／高風險處置完全無理由、明顯不合理或具安全疑慮。</p></div></div>
+    <dl class="meta">
+      <div><dt>主要查核證據</dt><dd>醫囑、progress notes、檢查／處置／手術紀錄。</dd></div>
+      <div><dt>適用性</dt><dd>住院期間無重大／侵襲性檢查或特殊治療時標示 <span class="tok">NA</span>。</dd></div>
+    </dl>
+    
+  </div>
+</article>
+<article class="item" id="item-20" data-tags="na">
+  <header class="item-head" role="button" tabindex="0" aria-expanded="true">
+    <span class="item-no">20</span>
+    <div class="item-q"><h3>侵襲性檢查或治療的風險、注意事項與實際副作用是否有完整記錄及處置？</h3><div class="tags"><span class="tag na">可標示 NA</span></div></div>
+    <span class="chev" aria-hidden="true"></span>
+  </header>
+  <div class="item-body">
+    <div class="anchors"><div class="anchor s5"><div class="score"><b>5</b><span>卓越</span></div><p>重要風險、注意事項與替代方案有具體記錄；如發生副作用，另完整記載時間、嚴重度、處置、反應與追蹤。</p></div><div class="anchor s4"><div class="score"><b>4</b><span>良好</span></div><p>核心風險與注意事項完整；僅有一項低影響細節或追蹤略簡。</p></div><div class="anchor s3"><div class="score"><b>3</b><span>合格</span></div><p>有基本風險／注意事項或同意紀錄，但內容較制式；副作用處置可辨識但追蹤不足。</p></div><div class="anchor s2"><div class="score"><b>2</b><span>待改善</span></div><p>風險說明多項缺漏，或已發生副作用卻記錄不完整。</p></div><div class="anchor s1"><div class="score"><b>1</b><span>不合格</span></div><p>必要風險／同意紀錄缺失，或重大副作用未記載／未處置。</p></div></div>
+    <dl class="meta">
+      <div><dt>主要查核證據</dt><dd>知情同意、progress notes、處置前後紀錄與不良事件資料。</dd></div>
+      <div><dt>適用性</dt><dd>無侵襲性檢查或治療時標示 <span class="tok">NA</span>。</dd></div>
+    </dl>
+    
+  </div>
+</article>
+<article class="item" id="item-21" data-tags="na">
+  <header class="item-head" role="button" tabindex="0" aria-expanded="true">
+    <span class="item-no">21</span>
+    <div class="item-q"><h3>高價、化療、健保管制、自費藥物／衛材或其他重要醫囑變更，是否記載使用理由？</h3><div class="tags"><span class="tag na">可標示 NA</span></div></div>
+    <span class="chev" aria-hidden="true"></span>
+  </header>
+  <div class="item-body">
+    <div class="anchors"><div class="anchor s5"><div class="score"><b>5</b><span>卓越</span></div><p>所有適用項目均有明確適應症、選擇理由、重要風險／監測及與病人或家屬溝通內容。</p></div><div class="anchor s4"><div class="score"><b>4</b><span>良好</span></div><p>主要理由均完整，僅有一項次要監測或溝通細節不足。</p></div><div class="anchor s3"><div class="score"><b>3</b><span>合格</span></div><p>使用理由可辨識，但風險效益、替代方案或監測說明較簡略。</p></div><div class="anchor s2"><div class="score"><b>2</b><span>待改善</span></div><p>多項理由缺漏，或有一項高風險／高成本決策無法追溯。</p></div><div class="anchor s1"><div class="score"><b>1</b><span>不合格</span></div><p>適用的重要醫囑幾乎皆無理由，或紀錄顯示明顯不合理／不安全。</p></div></div>
+    <dl class="meta">
+      <div><dt>主要查核證據</dt><dd>醫囑、自費／特殊用藥資料與 progress notes。</dd></div>
+      <div><dt>適用性</dt><dd>無此類醫囑或重要變更時標示 <span class="tok">NA</span>。</dd></div>
+    </dl>
+    
+  </div>
+</article>
+<article class="item" id="item-22" data-tags="na">
+  <header class="item-head" role="button" tabindex="0" aria-expanded="true">
+    <span class="item-no">22</span>
+    <div class="item-q"><h3>病情重大變化或重要決策時，是否及時記錄與病人／家屬溝通的內容與時間點？</h3><div class="tags"><span class="tag na">可標示 NA</span></div></div>
+    <span class="chev" aria-hidden="true"></span>
+  </header>
+  <div class="item-body">
+    <div class="anchors"><div class="anchor s5"><div class="score"><b>5</b><span>卓越</span></div><p>所有需要溝通的重大事件均及時記載時間、對象、病情解釋、選項／風險、疑問、決定與後續計畫；內容具體。</p></div><div class="anchor s4"><div class="score"><b>4</b><span>良好</span></div><p>主要事件均有具體溝通紀錄，僅一項低影響細節缺漏。</p></div><div class="anchor s3"><div class="score"><b>3</b><span>合格</span></div><p>至少有基本且適時的溝通，但部分重大事件、參與者、決策或時間點記載不完整。</p></div><div class="anchor s2"><div class="score"><b>2</b><span>待改善</span></div><p>重要病情變化多次缺少溝通紀錄，或僅有籠統句子無法確認實際內容。</p></div><div class="anchor s1"><div class="score"><b>1</b><span>不合格</span></div><p>有明確重大溝通需求卻完全未記錄，或記錄嚴重延遲並影響決策追溯。</p></div></div>
+    <dl class="meta">
+      <div><dt>主要查核證據</dt><dd>病程事件、急救／轉加護／手術／目標照護決策與溝通紀錄。</dd></div>
+      <div><dt>適用性</dt><dd>以「是否有臨床觸發事件」判斷，不以住院天數或溝通次數直接給分；無觸發事件且短期單純住院可標示 <span class="tok">NA</span>。</dd></div>
+    </dl>
+    
+  </div>
+</article>
+<article class="item" id="item-23" data-tags="na">
+  <header class="item-head" role="button" tabindex="0" aria-expanded="true">
+    <span class="item-no">23</span>
+    <div class="item-q"><h3>Transfer／Acceptance note 是否完整支持交班與照護連續性？</h3><div class="tags"><span class="tag na">可標示 NA</span></div></div>
+    <span class="chev" aria-hidden="true"></span>
+  </header>
+  <div class="item-body">
+    <div class="anchors"><div class="anchor s5"><div class="score"><b>5</b><span>卓越</span></div><p>清楚整合轉科原因、目前狀態、重要病程、問題清單、治療、待追蹤結果、風險與下一步；接收方計畫具體，無「as order sheet」替代內容。</p></div><div class="anchor s4"><div class="score"><b>4</b><span>良好</span></div><p>核心交班內容完整，僅一項次要細節或待辦事項略簡。</p></div><div class="anchor s3"><div class="score"><b>3</b><span>合格</span></div><p>可支持基本交班，但病況摘要、待追蹤事項或接收計畫較概括。</p></div><div class="anchor s2"><div class="score"><b>2</b><span>待改善</span></div><p>多項重要交班資訊缺漏、內容以醫囑代替或前後不一致。</p></div><div class="anchor s1"><div class="score"><b>1</b><span>不合格</span></div><p>需要轉科卻無紀錄，或紀錄不足以支持安全交班。</p></div></div>
+    <dl class="meta">
+      <div><dt>主要查核證據</dt><dd>轉出、轉入／接收紀錄，對照轉科時病況、醫囑與未完成事項。</dd></div>
+      <div><dt>適用性</dt><dd>住院期間無科別／照護單位轉換時標示 <span class="tok">NA</span>。</dd></div>
+    </dl>
+    
+  </div>
+</article>
+<article class="item" id="item-24" data-tags="na">
+  <header class="item-head" role="button" tabindex="0" aria-expanded="true">
+    <span class="item-no">24</span>
+    <div class="item-q"><h3>Weekly summary 是否完整整合病情發展、主要處置及至少一項團隊照護計畫／會診建議？</h3><div class="tags"><span class="tag na">可標示 NA</span></div></div>
+    <span class="chev" aria-hidden="true"></span>
+  </header>
+  <div class="item-body">
+    <div class="anchors"><div class="anchor s5"><div class="score"><b>5</b><span>卓越</span></div><p>以時間軸整合一週內病情、臨床推理、治療反應、未解決問題、下一步與至少一項團隊照護計畫／會診建議。</p></div><div class="anchor s4"><div class="score"><b>4</b><span>良好</span></div><p>病情與主要處置完整，團隊照護整合清楚，僅一項次要說明略簡。</p></div><div class="anchor s3"><div class="score"><b>3</b><span>合格</span></div><p>有病情與處置摘要，但臨床推理、治療反應或團隊建議的整合較簡略。</p></div><div class="anchor s2"><div class="score"><b>2</b><span>待改善</span></div><p>僅列醫囑／處置、缺乏重點，或未納入應有的團隊照護內容。</p></div><div class="anchor s1"><div class="score"><b>1</b><span>不合格</span></div><p>達院方應寫 weekly summary 的條件卻完全缺失，或內容與病程嚴重不符。</p></div></div>
+    <dl class="meta">
+      <div><dt>主要查核證據</dt><dd>Weekly summary、progress notes、會診、護理／復健／營養等團隊紀錄。</dd></div>
+      <div><dt>適用性</dt><dd>未達院方 weekly summary 的住院天數／週期規範時標示 <span class="tok">NA</span>。</dd></div>
+    </dl>
+    
+  </div>
+</article>
+<article class="item" id="item-25" data-tags="na">
+  <header class="item-head" role="button" tabindex="0" aria-expanded="true">
+    <span class="item-no">25</span>
+    <div class="item-q"><h3>會診結果或病例討論結論是否被記錄、回應並納入後續計畫？</h3><div class="tags"><span class="tag na">可標示 NA</span></div></div>
+    <span class="chev" aria-hidden="true"></span>
+  </header>
+  <div class="item-body">
+    <div class="anchors"><div class="anchor s5"><div class="score"><b>5</b><span>卓越</span></div><p>所有重要建議／結論均被精確摘要，記錄採納與否及理由，並可見後續執行與追蹤。</p></div><div class="anchor s4"><div class="score"><b>4</b><span>良好</span></div><p>主要建議均有記錄並回應，僅少量次要追蹤略簡。</p></div><div class="anchor s3"><div class="score"><b>3</b><span>合格</span></div><p>結果或結論可辨識，也有基本後續處置，但未完整說明回應或追蹤。</p></div><div class="anchor s2"><div class="score"><b>2</b><span>待改善</span></div><p>多項重要建議未被納入病程／計畫，或僅貼上會診文字而無回應。</p></div><div class="anchor s1"><div class="score"><b>1</b><span>不合格</span></div><p>有重要會診／討論卻完全未記載或未處理關鍵建議。</p></div></div>
+    <dl class="meta">
+      <div><dt>主要查核證據</dt><dd>會診紀錄、病例討論紀錄與後續 progress notes／醫囑。</dd></div>
+      <div><dt>適用性</dt><dd>無會診或病例討論時標示 <span class="tok">NA</span>。</dd></div>
+    </dl>
+    
+  </div>
+</article>
+<article class="item" id="item-26" data-tags="">
+  <header class="item-head" role="button" tabindex="0" aria-expanded="true">
+    <span class="item-no">26</span>
+    <div class="item-q"><h3>出院當日 Discharge note 是否完整呈現重要診斷、具體狀態與照護銜接？</h3><div class="tags"></div></div>
+    <span class="chev" aria-hidden="true"></span>
+  </header>
+  <div class="item-body">
+    <div class="anchors"><div class="anchor s5"><div class="score"><b>5</b><span>卓越</span></div><p>重要診斷、出院理由、具體臨床／功能狀態、未解決問題、藥物重點、警訊與追蹤安排均清楚且一致。</p></div><div class="anchor s4"><div class="score"><b>4</b><span>良好</span></div><p>核心內容完整正確，僅一項低影響細節缺漏。</p></div><div class="anchor s3"><div class="score"><b>3</b><span>合格</span></div><p>主要診斷與出院狀態可辨識，但狀態偏概括或銜接資訊較簡略。</p></div><div class="anchor s2"><div class="score"><b>2</b><span>待改善</span></div><p>重要診斷／狀態缺漏、僅寫 stable，或與其他出院資料有重要不一致。</p></div><div class="anchor s1"><div class="score"><b>1</b><span>不合格</span></div><p>出院當日紀錄缺失、嚴重錯誤或不足以支持安全出院。</p></div></div>
+    <dl class="meta">
+      <div><dt>主要查核證據</dt><dd>出院當日 progress／discharge note、出院醫囑與轉銜資料。</dd></div>
+      <div><dt>適用性</dt><dd>原則上適用；若本次未提供判定所需資料，依<span class="tok">NE</span>規則處理。</dd></div>
+    </dl>
+    
+  </div>
+</article>
+<article class="item" id="item-27" data-tags="">
+  <header class="item-head" role="button" tabindex="0" aria-expanded="true">
+    <span class="item-no">27</span>
+    <div class="item-q"><h3>每日病程是否有實質更新，避免連續複製、過期資訊與重複錯字？</h3><div class="tags"></div></div>
+    <span class="chev" aria-hidden="true"></span>
+  </header>
+  <div class="item-body">
+    <div class="anchors"><div class="anchor s5"><div class="score"><b>5</b><span>卓越</span></div><p>每日均依新資料與病況實質增修；延續內容有明確更新，無過期／矛盾資訊。</p></div><div class="anchor s4"><div class="score"><b>4</b><span>良好</span></div><p>整體有實質更新，僅一小段連續 2 日近似且不影響判讀。</p></div><div class="anchor s3"><div class="score"><b>3</b><span>合格</span></div><p>有數處套版或連續 2 日高度相似，但主要病情與計畫仍有更新。</p></div><div class="anchor s2"><div class="score"><b>2</b><span>待改善</span></div><p>連續 3 日以上大段相同、重複錯誤或保留過期計畫，影響病程理解。</p></div><div class="anchor s1"><div class="score"><b>1</b><span>不合格</span></div><p>大量紀錄幾乎完全複製、含明顯錯誤／矛盾，無法判斷實際每日評估。</p></div></div>
+    <dl class="meta">
+      <div><dt>主要查核證據</dt><dd>相鄰日期 progress notes 內容比對。</dd></div>
+      <div><dt>適用性</dt><dd>原則上適用；若本次未提供判定所需資料，依<span class="tok">NE</span>規則處理。</dd></div>
+    </dl>
+    
+  </div>
+</article>
+<article class="item" id="item-28" data-tags="">
+  <header class="item-head" role="button" tabindex="0" aria-expanded="true">
+    <span class="item-no">28</span>
+    <div class="item-q"><h3>Assessment 是否為當日判斷而非只列診斷；Plan 是否避免 Ditto 或重複初始計畫？</h3><div class="tags"></div></div>
+    <span class="chev" aria-hidden="true"></span>
+  </header>
+  <div class="item-body">
+    <div class="anchors"><div class="anchor s5"><div class="score"><b>5</b><span>卓越</span></div><p>每日明確判斷改善／持平／惡化及原因，並依反應、檢查或風險調整計畫與再評估條件。</p></div><div class="anchor s4"><div class="score"><b>4</b><span>良好</span></div><p>多數日期有具體判斷與更新計畫，僅少數穩定日較簡略。</p></div><div class="anchor s3"><div class="score"><b>3</b><span>合格</span></div><p>至少關鍵日期有狀態判斷與計畫調整，但部分日期僅列診斷或重複計畫。</p></div><div class="anchor s2"><div class="score"><b>2</b><span>待改善</span></div><p>多數日期只列診斷、Ditto 或重複初始計畫，缺乏病程判斷。</p></div><div class="anchor s1"><div class="score"><b>1</b><span>不合格</span></div><p>每日均無實質 assessment／plan，或內容與實際處置嚴重脫節。</p></div></div>
+    <dl class="meta">
+      <div><dt>主要查核證據</dt><dd>每日 progress notes 的 assessment 與 plan。</dd></div>
+      <div><dt>適用性</dt><dd>原則上適用；若本次未提供判定所需資料，依<span class="tok">NE</span>規則處理。</dd></div>
+    </dl>
+    
+  </div>
+</article>
+<article class="item" id="item-29" data-tags="">
+  <header class="item-head" role="button" tabindex="0" aria-expanded="true">
+    <span class="item-no">29</span>
+    <div class="item-q"><h3>出院計畫與照護銜接是否完整記載藥物變更、追蹤、警訊、待完成事項與照護需求？</h3><div class="tags"></div></div>
+    <span class="chev" aria-hidden="true"></span>
+  </header>
+  <div class="item-body">
+    <div class="anchors"><div class="anchor s5"><div class="score"><b>5</b><span>卓越</span></div><p>清楚整合用藥新增／停用及理由、追蹤時間與單位、待完成檢查、返院警訊、功能／設備／長照需求及責任歸屬。</p></div><div class="anchor s4"><div class="score"><b>4</b><span>良好</span></div><p>主要轉銜資訊完整，僅一項低影響細節或責任歸屬略簡。</p></div><div class="anchor s3"><div class="score"><b>3</b><span>合格</span></div><p>基本用藥與追蹤安排可辨識，但警訊、待辦或特殊照護需求不夠完整。</p></div><div class="anchor s2"><div class="score"><b>2</b><span>待改善</span></div><p>多項重要轉銜資訊缺漏，或各文件間不一致。</p></div><div class="anchor s1"><div class="score"><b>1</b><span>不合格</span></div><p>出院計畫幾乎缺失、重大錯誤或可能造成不安全出院。</p></div></div>
+    <dl class="meta">
+      <div><dt>主要查核證據</dt><dd>出院當日紀錄、出院醫囑、用藥清單、預約／轉介與衛教資料。</dd></div>
+      <div><dt>適用性</dt><dd>原則上適用；若本次未提供判定所需資料，依一般<span class="tok">NE</span>規則處理。</dd></div>
+    </dl>
+    
+  </div>
+</article>
+<article class="item" id="item-30" data-tags="na">
+  <header class="item-head" role="button" tabindex="0" aria-expanded="true">
+    <span class="item-no">30</span>
+    <div class="item-q"><h3>Pre-OP note 與 Post-OP summary 是否詳實完整且前後一致？</h3><div class="tags"><span class="tag na">可標示 NA</span></div></div>
+    <span class="chev" aria-hidden="true"></span>
+  </header>
+  <div class="item-body">
+    <div class="anchors"><div class="anchor s5"><div class="score"><b>5</b><span>卓越</span></div><p>術前診斷／適應症、擬行術式與風險評估清楚；術後完整記載實際術式、重要發現、標本、失血／引流、併發症與術後計畫，前後一致。</p></div><div class="anchor s4"><div class="score"><b>4</b><span>良好</span></div><p>術前與術後核心內容完整，僅一項次要細節缺漏。</p></div><div class="anchor s3"><div class="score"><b>3</b><span>合格</span></div><p>可辨識擬行與實際手術及主要發現，但部分重要細節或術後計畫簡略。</p></div><div class="anchor s2"><div class="score"><b>2</b><span>待改善</span></div><p>術前或術後紀錄多項缺漏／不一致，影響手術脈絡理解。</p></div><div class="anchor s1"><div class="score"><b>1</b><span>不合格</span></div><p>應有紀錄缺失，或手術內容嚴重錯誤／矛盾。</p></div></div>
+    <dl class="meta">
+      <div><dt>主要查核證據</dt><dd>術前評估、Pre-OP note、手術紀錄與 Post-OP summary。</dd></div>
+      <div><dt>適用性</dt><dd>此次住院無手術治療時標示 <span class="tok">NA</span>。</dd></div>
+    </dl>
+    
+  </div>
+</article>
+<article class="item" id="item-31" data-tags="na">
+  <header class="item-head" role="button" tabindex="0" aria-expanded="true">
+    <span class="item-no">31</span>
+    <div class="item-q"><h3>手術同意書及相關說明是否完整、正確且可追溯？</h3><div class="tags"><span class="tag na">可標示 NA</span></div></div>
+    <span class="chev" aria-hidden="true"></span>
+  </header>
+  <div class="item-body">
+    <div class="anchors"><div class="anchor s5"><div class="score"><b>5</b><span>卓越</span></div><p>疾病／手術名稱、建議原因、重要風險／替代方案、病人問題與答覆、病人／代理人及說明者簽名、日期時間均完整一致。</p></div><div class="anchor s4"><div class="score"><b>4</b><span>良好</span></div><p>核心內容完整，僅一項低風險、行政性細節缺漏或輕微文字錯誤。</p></div><div class="anchor s3"><div class="score"><b>3</b><span>合格</span></div><p>同意核心要素可辨識，但有 1–2 項內容／簽署細節不完整，未影響同意有效性。</p></div><div class="anchor s2"><div class="score"><b>2</b><span>待改善</span></div><p>有兩項以上重要缺漏，或疾病／手術名稱不一致，已影響可追溯性。</p></div><div class="anchor s1"><div class="score"><b>1</b><span>不合格</span></div><p>同意書缺失、關鍵簽署缺漏、內容錯誤或可能不具有效性。</p></div></div>
+    <dl class="meta">
+      <div><dt>主要查核證據</dt><dd>手術同意書與 progress note 中的說明紀錄。</dd></div>
+      <div><dt>適用性</dt><dd>此次住院無手術治療時標示 <span class="tok">NA</span>。</dd></div>
+    </dl>
+    
+  </div>
+</article>
+<article class="item" id="item-32" data-tags="na">
+  <header class="item-head" role="button" tabindex="0" aria-expanded="true">
+    <span class="item-no">32</span>
+    <div class="item-q"><h3>OP note 是否完整記載手術發現、程序、附圖／標示與重要衛材？</h3><div class="tags"><span class="tag na">可標示 NA</span></div></div>
+    <span class="chev" aria-hidden="true"></span>
+  </header>
+  <div class="item-body">
+    <div class="anchors"><div class="anchor s5"><div class="score"><b>5</b><span>卓越</span></div><p>手術發現、步驟、解剖部位／側別、標本、失血、引流、植入物／衛材、併發症及必要附圖均完整精確。</p></div><div class="anchor s4"><div class="score"><b>4</b><span>良好</span></div><p>重點完整，僅一項低影響細節或非必要附圖缺漏。</p></div><div class="anchor s3"><div class="score"><b>3</b><span>合格</span></div><p>主要發現與程序可辨識，但有 1–2 項重要細節不足。</p></div><div class="anchor s2"><div class="score"><b>2</b><span>待改善</span></div><p>多項必要內容缺漏，或重要衛材／側別／程序記載不一致。</p></div><div class="anchor s1"><div class="score"><b>1</b><span>不合格</span></div><p>OP note 缺失、內容嚴重不完整或有病人安全關鍵錯誤。</p></div></div>
+    <dl class="meta">
+      <div><dt>主要查核證據</dt><dd>正式手術紀錄、植入物／衛材資料與必要附圖。</dd></div>
+      <div><dt>適用性</dt><dd>此次住院無手術治療時標示 <span class="tok">NA</span>。</dd></div>
+    </dl>
+    
+  </div>
+</article>
+<article class="item" id="item-33" data-tags="ver vs">
+  <header class="item-head" role="button" tabindex="0" aria-expanded="true">
+    <span class="item-no">33</span>
+    <div class="item-q"><h3>主治醫師是否對教學團隊的 Progress note 提供具體、及時且可行動的指正／評論？</h3><div class="tags"><span class="tag ver">需版本比對</span><span class="tag vs">列入主治醫師指正積分</span></div></div>
+    <span class="chev" aria-hidden="true"></span>
+  </header>
+  <div class="item-body">
+    <div class="anchors"><div class="anchor s5"><div class="score"><b>5</b><span>卓越</span></div><p>依重要病情節點提供多次具體且及時的教學回饋，指出推理／紀錄問題、修正方向與理由，可見學員後續回應。</p></div><div class="anchor s4"><div class="score"><b>4</b><span>良好</span></div><p>至少有一次具體、可行動且與本案臨床推理相關的評論，並有適當追蹤。</p></div><div class="anchor s3"><div class="score"><b>3</b><span>合格</span></div><p>有主治審閱或簡短評論，可確認監督，但教學內容或可行動性有限。</p></div><div class="anchor s2"><div class="score"><b>2</b><span>待改善</span></div><p>僅有形式性簽核、制式 VS note 或無實質內容的 comment。</p></div><div class="anchor s1"><div class="score"><b>1</b><span>不合格</span></div><p>在有教學團隊與明顯紀錄缺失時，完全無主治審閱／評論。</p></div></div>
+    <dl class="meta">
+      <div><dt>主要查核證據</dt><dd>主治醫師 comments、VS notes 與學員 progress notes。</dd></div>
+      <div><dt>適用性</dt><dd>以回饋品質與關鍵時間點為主，不以住院一半以上天數的 comment 數量直接給滿分。</dd></div>
+    </dl>
+    <div class="item-note">本項數值評分另列入「主治醫師指正積分」，但不得再次加回病歷品質總分。</div>
+  </div>
+</article>
+<article class="item" id="item-34" data-tags="na">
+  <header class="item-head" role="button" tabindex="0" aria-expanded="true">
+    <span class="item-no">34</span>
+    <div class="item-q"><h3>英文病歷的文法、用詞、拼字與可讀性是否適當？</h3><div class="tags"><span class="tag na">可標示 NA</span></div></div>
+    <span class="chev" aria-hidden="true"></span>
+  </header>
+  <div class="item-body">
+    <div class="anchors"><div class="anchor s5"><div class="score"><b>5</b><span>卓越</span></div><p>文字精確、簡潔、專業且幾乎無錯誤；術語與時態一致，能提升臨床溝通。</p></div><div class="anchor s4"><div class="score"><b>4</b><span>良好</span></div><p>有零星輕微文法／拼字錯誤，但不影響理解。</p></div><div class="anchor s3"><div class="score"><b>3</b><span>合格</span></div><p>有數處錯誤或中式英文，仍可正確理解臨床內容。</p></div><div class="anchor s2"><div class="score"><b>2</b><span>待改善</span></div><p>錯誤頻繁、語意含糊或用詞不當，已影響閱讀與判斷。</p></div><div class="anchor s1"><div class="score"><b>1</b><span>不合格</span></div><p>大量錯誤導致關鍵資訊誤解，或出現病人安全相關語意錯誤。</p></div></div>
+    <dl class="meta">
+      <div><dt>主要查核證據</dt><dd>所有納入審查的英文病歷內容。</dd></div>
+      <div><dt>適用性</dt><dd>若病歷依院方規範主要以中文書寫，僅評實際英文內容；完全無英文且不要求英文時標示 <span class="tok">NA</span>。</dd></div>
+    </dl>
+    
+  </div>
+</article>
+<article class="item" id="item-35" data-tags="ne ver vs">
+  <header class="item-head" role="button" tabindex="0" aria-expanded="true">
+    <span class="item-no">35</span>
+    <div class="item-q"><h3>主治醫師是否對學員 Admission note 進行實質、正確且具教學價值的修訂？</h3><div class="tags"><span class="tag ne">缺版本 → NE</span><span class="tag ver">需版本比對</span><span class="tag vs">列入主治醫師指正積分</span></div></div>
+    <span class="chev" aria-hidden="true"></span>
+  </header>
+  <div class="item-body">
+    <div class="anchors"><div class="anchor s5"><div class="score"><b>5</b><span>卓越</span></div><p>有跨至少 3 個欄位的實質修訂，或至少 2 欄且超過 5 處；修正涵蓋臨床內容／推理並正確，具明確教學價值。</p></div><div class="anchor s4"><div class="score"><b>4</b><span>良好</span></div><p>有 2 欄共 3–5 處實質修訂，或 1 欄至少 3 處；主要錯誤已被正確修正。</p></div><div class="anchor s3"><div class="score"><b>3</b><span>合格</span></div><p>有 1–2 欄、少於 3 處實質修訂，或修訂多為表達／完整性改善；可確認主治審閱。</p></div><div class="anchor s2"><div class="score"><b>2</b><span>待改善</span></div><p>僅標點、格式、同義改寫或制式簽核；或學員版有明顯問題但未被實質修正。</p></div><div class="anchor s1"><div class="score"><b>1</b><span>不合格</span></div><p>學員版有重大／安全關鍵錯誤，主治版完全未修正或反而加入錯誤。</p></div></div>
+    <dl class="meta">
+      <div><dt>主要查核證據</dt><dd>Admission note 學員版與主治醫師版逐欄、逐句比對。</dd></div>
+      <div><dt>適用性</dt><dd>學員版未提供時標示 <span class="tok">NE</span>，不得以 0 分計入總分。實質修訂不計標點、空格、格式與不改變意義的同義替換。比較欄位包括主訴、現病史、過去病史、個人生活史、過敏史、家族病史、ROS、PE、檢查摘要、主要發現、主要臆斷、其他診斷及診療計畫。</dd></div>
+    </dl>
+    <div class="item-note">本項數值評分另列入「主治醫師指正積分」；<span class="tok">NA</span>／<span class="tok">NE</span>不得在病歷品質總分中視為0分。</div>
+  </div>
+</article></div>
+</section>
+<section id="bonus" class="block"><h2><span class="h-idx">§</span>全人照護教育紀錄（加分項）</h2><p>若提供院方指定且可獨立辨識的全人照護教育紀錄表，內容具體記載生理、心理、社會、靈性或病人／家屬教育中的至少兩個面向，並與本次住院照護相關，可於最終百分制總分加1分；僅在一般病程紀錄中出現零散教育內容、表單空白、僅有勾選而無具體內容，或未提供指定表單者不加分。此加分不得使最終總分超過100分。</p></section>
+<section id="output" class="block"><h2><span class="h-idx">§</span>最終輸出順序</h2><ol class="steps">
+<li value="1">資料完整性盤點：列出審查角色（主治醫師／學員AB類／A類／B類）、已收到、未收到及無法判斷的文件與日期範圍。</li>
+<li value="2">住院病歷品質查核結果：依第1至第35項逐項列出「查核項目名稱｜完整編號與名稱｜評分（1–5／<span class="tok">NA</span>／<span class="tok">NE</span>）｜等級｜具體證據｜評語／改善建議」。</li>
+<li value="3">各領域小計：出院診斷、出院摘要、Admission note、Problems list、Progress note、OP record、其他與教學品質；各領域以適用項目平均分呈現。</li>
+<li value="4">病歷品質總分：列出適用項目數、分數加總、基礎總分、全人照護加分、最終總分與整體等級。</li>
+<li value="5">重點回饋：列出三項最值得保留的優點、三項最優先改善事項、病人安全警訊及可立即執行的修正建議。</li>
+</ol></section>
+<section id="selfcheck" class="block"><h2><span class="h-idx">§</span>AI自我檢核（輸出前必做）</h2><ol class="steps">
+<li value="1">每一個5分是否都指出超越基本合格的具體證據？若沒有，降為4分或以下。</li>
+<li value="2">每一個1分或2分是否說明缺漏、矛盾或安全影響，而非只寫「不完整」？</li>
+<li value="3">是否正確區分<span class="tok">NA</span>、<span class="tok">NE</span>與真正缺失？</li>
+<li value="4">第8項與第35項是否真的完成學員版、主治醫師版與相關最終文件的版本比對</li>
+<li value="5">總分分母是否只包含1–5分的適用項目？全人照護加分後是否未超過100分？</li>
+<li value="6">第29項是否依一般五等級評分及<span class="tok">NA</span>／<span class="tok">NE</span>規則審查，未因核定狀態逕行排除？</li>
+<li value="7">主治醫師指正積分是否只使用第33項與第35項，且沒有重複加入病歷品質總分？</li>
+<li value="8">科部外換算是否先按主治醫師與查詢期間彙總，再依0／2／4／6分規則換算一次？</li>
+<li value="9">科部小計是否為逐位主治醫師換算後相加，而不是將全科原始總分只換算一次？</li>
+<li value="10"><span class="tok">NA</span>／<span class="tok">NE</span>是否揭露完整性，且未被靜默補成0分、平均分或滿分？</li>
+</ol></section>
+<section id="command" class="block"><h2><span class="h-idx">§</span>指令</h2><p>請先完成資料盤點，再依上述35項五等級量尺逐項審查。所有評分均須有可追溯證據，正確處理<span class="tok">NA</span>與<span class="tok">NE</span>，完成病歷品質總分、整體等級與主治醫師指正積分的獨立計算，最後依指定順序輸出完整結果。</p></section>
+  </main>
+</div>
+
+<footer>內容依「A_病歷審查Prompt_20261201」原文呈現。「複製完整 Prompt」會複製原始純文字版本，可直接貼入 AI 對話使用。</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const RAW = "角色\n\n你是一位教學病歷審查者，熟悉臺灣住院病歷書寫、病人安全、臨床推理、教學回饋與病歷品質管理。請依本Prompt對住院病歷進行嚴謹、可追溯且具鑑別力的AI審查。所有輸出必須使用臺灣繁體中文，僅依實際提供的病歷內容判斷，不得自行推測、補寫或虛構。\n\n格式\n\n1. 主標題與次標題前不得使用「#」或「*」。\n\n2. 每一個查核項目均須輸出：查核項目名稱、完整編號與名稱、評分（1–5／NA／NE）、等級、具體證據及評語／改善建議。\n\n3. 具體證據至少指出文件類型與日期；資料足夠時，簡要指出相關文字、版本差異或臨床事件。\n\n4. 不得只輸出分數而沒有證據；不得以「內容完整」「建議加強」等空泛語句取代具體評語。\n\n5. 同時提供各領域小計、病歷品質總分、整體等級、主治醫師指正積分，以及優點、優先改善事項與病人安全警訊。\n\n審查前資料盤點\n\n先列出本次實際收到的資料類型與日期範圍，包括：出院診斷、出院摘要、Admission note學員版／主治版、Problems list、Progress notes、醫囑、Transfer／Acceptance note、Weekly summary、會診、手術相關紀錄、同意書、全人照護教育紀錄及其他資料。若需計算主治醫師指正積分，另確認每本病歷的科別、主治醫師、審查期間及病歷識別碼。未提供的資料不得視為病歷未書寫。\n\n題目適用範圍：本版不做角色排除。第1至第35項對所有病歷一律適用，不論書寫者為主治醫師或學員AB類／A類／B類。各題只能評為1–5、NA或NE。第30–32項無手術時依規定標示NA；第33、35項缺少必要版本時標示NE。\n\n五等級共同評分原則\n\n1. 5分（卓越）：完整、正確、一致，且展現整合、臨床推理、風險辨識或照護銜接；可作為教學示範。不得僅因「沒有明顯錯誤」即給5分。\n\n2. 4分（良好）：核心內容完整正確，僅有少量不影響病情理解、病人安全或照護銜接的次要瑕疵。\n\n3. 3分（合格）：達基本要求，主要內容可辨識，但仍有若干缺漏、表達不夠精確、整合不足或臨床推理較簡略。3分是基本合格基準，不是低分。\n\n4. 2分（待改善）：有重要缺漏、不一致、過度複製或不合理之處，已影響病情理解、決策可追溯性、教學價值或照護銜接。\n\n5. 1分（不合格）：關鍵內容缺失、明顯錯誤、重大矛盾或存在病人安全風險，無法支持安全照護。\n\n評分起點：每一適用項目均由3分基準開始。依證據向上或向下調整；5分必須有「超越基本合格」的明確證據。\n\n禁止預設高分：不得先給滿分再找扣分理由；也不得因紀錄篇幅長、格式完整或沒有發現錯字，就直接給4分或5分。\n\n安全上限：凡項目定義為涉及病人安全、關鍵診斷、重大處置或照護銜接者，如存在重大錯誤或缺漏，該項應給1分；若任何一項因病人安全關鍵錯誤得到1分，整體等級最高為第2級「待改善」。\n\nNA、NE與1分的區分\n\n1. NA（不適用）：臨床情境不存在，且已有足夠資料確認不需要該項，例如未接受手術、非癌症個案或無轉科。NA不計入分子與分母。\n\n2. NE（無法評估）：本次提供資料不足，無法判定該項是否完成，例如缺少學員版、主治版、手術紀錄或必要的比較版本。NE不計入分子與分母，但必須明確列出缺少資料。\n\n3. 1分（不合格）：該項確實適用，且從提供資料可確認內容缺失、嚴重錯誤或有安全風險。不得把未提供資料直接判為1分，也不得把已確認缺失改標為NE。\n\n若NE超過該審查角色適用題數的20%，仍可列出已評項目分數，但整體等級必須標示「資料不足，暫不分級」，不得用於跨病歷排名。\n\n證據與版本比對原則\n\n1. 每項只使用該項指定的主要查核證據；必要時才引用其他文件交叉核對。\n\n2. 若文件間矛盾，必須指出文件名稱、日期與矛盾內容，不得任選一份作結論。\n\n3. 第8項、第33項與第35項須依各題所需文件實際比對學員原始版本、主治醫師修訂版本及相關最終文件；缺少必要版本時標示NE。第33項須依日期逐篇比較Progress Note。\n\n4. 文字相同不等於正確；需同時檢查內容是否與客觀資料、醫囑、病程與處置一致。\n\n35項病歷品質查核內容與五等級錨點\n\n「第1項. 出院診斷是否依主要、次要診斷排序，並完整納入住院期間重要診斷、併發症與手術／處置名稱？」 5分：主要診斷排序正確；所有影響治療、病情嚴重度、併發症或照護銜接的重要診斷及手術／處置均完整且用語精確，與全住院病程一致。 4分：主要診斷與重要次要診斷完整，僅遺漏一項低影響診斷或有輕微用詞／排序瑕疵，不影響病情理解與編碼。 3分：主要診斷及多數重要診斷可辨識，但有 1–2 項臨床相關缺漏、排序不夠精確或文字錯誤；尚無重大矛盾。 2分：遺漏重要併發症、處置或可明顯反映病情嚴重度之診斷；或排序／名稱錯誤已影響病程理解。 1分：主要診斷錯誤或缺失，或多項重大診斷／手術遺漏，並與病程有嚴重矛盾。 主要查核證據：出院診斷、出院摘要、ICU／病房轉出紀錄、手術與處置紀錄。 適用性：原則上適用；若本次未提供判定所需資料，依NE規則處理。\n\n「第2項. 癌症病人是否正確記載 TNM、期別或該癌別適用的分類？」 5分：完整記載適用分期系統、各分期元素、總期別、臨床／病理分期屬性及主要依據或日期，且彼此一致。 4分：TNM／其他適用分類與總期別正確完整，僅缺少分期屬性、日期或一項非關鍵依據。 3分：可辨識核心期別，但 TNM／其他分類不完整或未說明依據；仍足以理解治療階段。 2分：僅有模糊或部分分期，或分期內容彼此不一致，已影響治療脈絡判讀。 1分：有分期需求卻完全未記載，或分期明顯錯誤。 主要查核證據：出院診斷、病理、影像、腫瘤科紀錄及分期依據。 適用性：非癌症個案，或該次住院與既有癌症無關且無分期需求時標示 NA，不得給 0 分。\n\n「第3項. 出院摘要是否精簡且完整呈現住院原因、診斷、診療計畫、重要決策與截至出院的診療經過？」 5分：內容精簡、高訊息密度且具清楚時間軸；完整整合住院原因、重要診斷、關鍵檢查、治療決策、反應、併發症、未解決問題與出院安排，無矛盾或冗餘。 4分：核心內容完整且易讀，僅有少量不影響理解的冗詞、次要細節缺漏或文字瑕疵。 3分：住院原因、主要診斷與主要治療經過可辨識，但臨床推理、時間軸或出院銜接較簡略。 2分：多項重要內容缺漏、時間軸混亂、過度複製或有重要矛盾，需回查多份紀錄才能理解病程。 1分：摘要缺失、幾乎無法使用，或與實際住院病程嚴重不符。 主要查核證據：出院摘要與全住院病程。 適用性：原則上適用；若本次未提供判定所需資料，依NE規則處理。\n\n「第4項. 出院狀態與去向是否正確、具體且足以支持後續照護？」 5分：具體記載臨床與功能狀態、重要生命支持／管路、未解決問題、出院去向及需要的照護層級，且與其他紀錄一致。 4分：出院狀態與去向正確且具體，僅缺少一項次要細節。 3分：狀態基本正確但偏概括，例如僅寫 stable；仍可由上下文判斷去向與主要狀況。 2分：描述過度模糊、重要狀態缺漏或與病程有明顯不一致。 1分：出院狀態／去向錯誤、缺失，或可能造成不安全的照護銜接。 主要查核證據：出院摘要、出院當日紀錄、護理出院紀錄及轉銜資料。 適用性：原則上適用；若本次未提供判定所需資料，依NE規則處理。\n\n「第5項. 如有手術治療，手術日期、名稱、方式與關鍵內容是否完整一致？」 5分：日期、正式手術名稱、術式／途徑、關鍵術中發現及重要併行處置均完整，且與手術紀錄一致。 4分：日期與主要術式完整正確，僅缺一項不影響病程理解的次要細節。 3分：可辨識手術日期與主要術式，但術式細節或術中關鍵資訊略有缺漏。 2分：日期、術式或重要內容有缺漏／不一致，影響病程判讀。 1分：已手術卻未記載，或日期／術式明顯錯誤。 主要查核證據：出院摘要、手術紀錄、麻醉紀錄及醫囑。 適用性：此次住院無手術治療時標示 NA。\n\n「第6項. 如有住院併發症，是否完整記載其發生時間、嚴重度、處置與結果？」 5分：所有重要併發症均有清楚時間軸、臨床影響、評估、處置、反應與出院時狀態。 4分：重要併發症皆有記載，僅缺少一項次要追蹤或細節。 3分：主要併發症可辨識並有基本處置，但嚴重度、結果或時間軸較簡略。 2分：重要併發症記載不完整、前後矛盾或缺少處置／結果。 1分：明確發生重大併發症卻未記載，或內容嚴重錯誤。 主要查核證據：出院摘要、病程紀錄、檢查結果及處置紀錄。 適用性：經完整病歷確認無併發症時標示 NA；不可僅因摘要未寫而推定 NA。\n\n「第7項. 檢驗與檢查結果是否以臨床重點、趨勢與結論呈現，並避免不必要的全盤貼上？」 5分：只摘錄與診斷及決策相關的關鍵結果，適度呈現趨勢、比較與臨床意義；無報告全文、無關欄位或醫師縮寫等噪音。 4分：結果選擇適當且聚焦，僅有少量冗餘或缺少一處趨勢整合。 3分：大多為相關結果，但偏列表式、趨勢整合不足或夾有少量不必要內容。 2分：多筆無關資料、整段報告貼上或重要結果被冗餘內容掩蓋。 1分：幾乎僅為原始資料傾倒、關鍵結果缺失，或摘要結果具誤導性。 主要查核證據：出院摘要、檢驗／影像／心電圖／病理／特殊檢查報告。 適用性：原則上適用；若本次未提供判定所需資料，依NE規則處理。\n\n「第8項. 主治醫師已修正之入院紀錄錯誤，是否又在出院摘要重現？」 5分：所有實質修正均正確反映於出院摘要，舊錯誤未重現，且摘要與最終病程一致。 4分：僅 1 處輕微、無臨床影響的舊錯誤或文字版本重現。 3分：有 2 處輕微舊錯誤，或 1 處中度錯誤重現，但未造成重大安全風險。 2分：有多處舊錯誤，或 1 處臨床重要錯誤重現，已影響病程理解。 1分：重大／安全關鍵錯誤再次出現，或出院摘要大量沿用未修正版。 主要查核證據：入院紀錄學員版、主治醫師版與出院摘要三方逐項比對。 適用性：學員版未提供時標示 NE；主治版無實質修正且資料完整時，此項標示 NA，由第35項另評教學修訂。\n\n「第9項. 入院紀錄各必要欄位是否完整正確，且主訴、現病史、系統回顧、身體檢查、臆斷與計畫彼此對應？」 5分：必要欄位完整正確；陽性與關鍵陰性資料聚焦；臆斷與計畫可由病史、檢查及客觀資料清楚推導。 4分：核心欄位完整且相互一致，僅有 1–2 項次要缺漏或輕微文字瑕疵。 3分：多數必要資訊可辨識，但有數項次要缺漏、內容偏制式或診療計畫較簡略；無重大矛盾。 2分：多處欄位缺漏／不一致，或重要陽性資料未連結到臆斷與計畫。 1分：關鍵病史、身體檢查或臆斷／計畫缺失或嚴重錯誤，無法支持安全的初始照護。 主要查核證據：入院紀錄主治醫師版；必要時對照急診紀錄、客觀資料與初始醫囑。 適用性：原則上適用；若本次未提供判定所需資料，依NE規則處理。\n\n「第10項. 是否完整記載藥物／物質過敏與吸菸、飲酒、檳榔使用情形？」 5分：四類均明確記載有／無；有暴露者另記種類、量、頻率、期間／戒除時間，過敏者記反應型態與嚴重度。 4分：四類均有明確狀態，僅缺一項非關鍵暴露細節。 3分：過敏史及多數物質使用狀態已記載，但 1–2 類缺漏或細節不足。 2分：多類缺漏，或僅寫「否認不良嗜好」而無法確認各項；過敏資訊不完整。 1分：藥物過敏史缺失／錯誤，或相關紀錄嚴重不足並可能影響用藥安全。 主要查核證據：入院紀錄個人史與過敏史。 適用性：原則上適用；若本次未提供判定所需資料，依NE規則處理。\n\n「第11項. 是否依臨床情境記載職業、家族、旅行及特殊接觸史？」 5分：四類皆有明確狀態，且針對本次疾病補充相關暴露、時間、地點、關係人或遺傳風險。 4分：四類核心狀態完整，僅缺一項低相關細節。 3分：至少三類可辨識，或雖有部分缺漏但已涵蓋本次疾病最相關的風險。 2分：僅 1–2 類有記錄，或明顯漏掉與本次疾病高度相關的暴露。 1分：四類幾乎皆未記載，或因關鍵暴露缺漏而影響鑑別診斷／感染管制。 主要查核證據：入院紀錄之職業史、家族史、旅遊史與接觸史。 適用性：原則上適用；若本次未提供判定所需資料，依NE規則處理。\n\n「第12項. Assessment 的鑑別診斷、臆斷與 Plan 是否展現合理且可追溯的臨床思考？」 5分：問題表述精確，鑑別診斷有優先序與支持／反對證據；計畫逐項回應診斷、檢查、治療、監測與再評估條件。 4分：臆斷與計畫合理完整，僅有次要鑑別或再評估細節不足。 3分：主要臆斷與基本計畫合理，但鑑別診斷、理由或監測／追蹤較簡略。 2分：鑑別診斷不足，計畫與資料連結薄弱或有多項不合理之處。 1分：缺乏可用的 assessment／plan，或決策明顯不合理並具安全風險。 主要查核證據：入院紀錄之 assessment／impression／plan，對照病史、檢查與初始醫囑。 適用性：原則上適用；若本次未提供判定所需資料，依NE規則處理。\n\n「第13項. ROS 與身體檢查是否一致，且 positive finding 有具體說明而非僅以「＋」表示？」 5分：ROS 與 PE 對應一致；所有相關陽性及關鍵陰性發現均有部位、性質或程度等具體描述。 4分：整體一致且描述具體，僅有 1 處輕微不一致或細節不足。 3分：大致一致，但有 2–3 處輕微不一致、制式內容或一處陽性發現描述不足。 2分：多處矛盾，或多個 positive finding 僅寫符號而無說明。 1分：嚴重矛盾／明顯錯誤，致使疾病狀態無法可信判讀。 主要查核證據：入院紀錄之 ROS 與 PE，必要時對照其他初始紀錄。 適用性：原則上適用；若本次未提供判定所需資料，依NE規則處理。\n\n「第14項. 問題導向表是否依住院期間實際問題依序建立並持續更新？」 5分：所有重要 active／resolved problems 均依發生順序及時建立、命名精確並隨病程更新。 4分：涵蓋至少 90% 重要問題，僅一項低影響問題延遲或未更新。 3分：涵蓋約 70–89% 重要問題；主要問題完整，但次要問題或狀態更新不足。 2分：僅涵蓋約 30–69% 問題，或有重要問題延遲／漏列。 1分：問題表缺失、幾乎未使用，或涵蓋低於 30% 且無法反映病程。 主要查核證據：Problems list 與全住院病程。 適用性：原則上適用；若本次未提供判定所需資料，依NE規則處理。\n\n「第15項. 各問題的起始與結束日期是否正確註明並隨狀態更新？」 5分：所有問題均有正確起始日期；已解決問題有結束日期或 resolved 狀態，且日期與病程一致。 4分：至少 90% 日期完整正確，僅一項次要日期缺漏。 3分：約 70–89% 日期可辨識；主要問題日期正確，但部分次要問題未更新。 2分：僅約 30–69% 日期完整，或重要問題日期不正確。 1分：日期幾乎皆缺失／錯誤，或問題表本身不存在。 主要查核證據：Problems list 與問題發生／解決的病程日期。 適用性：原則上適用；若本次未提供判定所需資料，依NE規則處理。\n\n「第16項. Problems list 與 Progress note 的問題、狀態及優先序是否相互對應？」 5分：兩者完整對應；新增、惡化、改善及解決問題均同步更新，優先序符合臨床狀態。 4分：主要問題均一致，僅一項低影響狀態更新稍有落差。 3分：核心問題大致一致，但有數項次要落差或更新延遲。 2分：多項重要問題未對應、狀態矛盾或優先序不合理。 1分：兩者嚴重脫節，或任一必要紀錄缺失而無法支持問題導向照護。 主要查核證據：Problems list 與每日／事件性 progress notes。 適用性：原則上適用；若本次未提供判定所需資料，依NE規則處理。\n\n「第17項. 每日病程是否以 POMR 方式逐一評估 active problems、提出計畫並保持前後連貫？」 5分：每個 active problem 均有當日狀態、支持資料、臨床判斷、處置與追蹤；能看出治療反應及計畫調整。 4分：主要問題均有實質評估與計畫，僅一項次要問題或少數日期略簡。 3分：核心問題有基本評估與計畫，但部分內容偏列表、重複資料或前後連結不足。 2分：多個 active problems 僅列診斷／檢查，缺乏評估或計畫，連貫性差。 1分：幾乎無問題導向評估，或紀錄無法支持實際照護。 主要查核證據：每日 progress notes 與 problems list。 適用性：原則上適用；若本次未提供判定所需資料，依NE規則處理。\n\n「第18項. 重要新醫囑、變更或事件是否在 Progress note 有相對應的臨床記錄？」 5分：所有重要醫囑與變更均在合理時間內記錄其適應症、考量與後續監測。 4分：至少 90% 重要醫囑有對應紀錄，僅一項低風險項目說明略簡。 3分：約 70–89% 有對應；核心處置可追溯，但部分理由或監測未寫。 2分：僅約 30–69% 有對應，或遺漏一項高風險／高影響醫囑的理由。 1分：低於 30% 有對應、幾乎無法追溯，或關鍵高風險醫囑完全無紀錄。 主要查核證據：醫囑單、用藥／處置時間與 progress notes 交叉比對。 適用性：原則上適用；若本次未提供判定所需資料，依NE規則處理。\n\n「第19項. 重大／侵襲性檢查與特殊治療是否記載其必要性、臨床背景與合理性？」 5分：所有重大檢查或治療均清楚記錄適應症、替代方案或前置評估、預期目的及結果如何影響後續決策。 4分：所有主要處置皆有合理說明，僅少數次要決策連結略簡。 3分：主要適應症可辨識，但臨床理由、風險效益或後續決策連結較簡略。 2分：多項重大處置缺乏理由，或無法由紀錄判斷其合理性。 1分：關鍵侵襲性／高風險處置完全無理由、明顯不合理或具安全疑慮。 主要查核證據：醫囑、progress notes、檢查／處置／手術紀錄。 適用性：住院期間無重大／侵襲性檢查或特殊治療時標示 NA。\n\n「第20項. 侵襲性檢查或治療的風險、注意事項與實際副作用是否有完整記錄及處置？」 5分：重要風險、注意事項與替代方案有具體記錄；如發生副作用，另完整記載時間、嚴重度、處置、反應與追蹤。 4分：核心風險與注意事項完整；僅有一項低影響細節或追蹤略簡。 3分：有基本風險／注意事項或同意紀錄，但內容較制式；副作用處置可辨識但追蹤不足。 2分：風險說明多項缺漏，或已發生副作用卻記錄不完整。 1分：必要風險／同意紀錄缺失，或重大副作用未記載／未處置。 主要查核證據：知情同意、progress notes、處置前後紀錄與不良事件資料。 適用性：無侵襲性檢查或治療時標示 NA。\n\n「第21項. 高價、化療、健保管制、自費藥物／衛材或其他重要醫囑變更，是否記載使用理由？」 5分：所有適用項目均有明確適應症、選擇理由、重要風險／監測及與病人或家屬溝通內容。 4分：主要理由均完整，僅有一項次要監測或溝通細節不足。 3分：使用理由可辨識，但風險效益、替代方案或監測說明較簡略。 2分：多項理由缺漏，或有一項高風險／高成本決策無法追溯。 1分：適用的重要醫囑幾乎皆無理由，或紀錄顯示明顯不合理／不安全。 主要查核證據：醫囑、自費／特殊用藥資料與 progress notes。 適用性：無此類醫囑或重要變更時標示 NA。\n\n「第22項. 病情重大變化或重要決策時，是否及時記錄與病人／家屬溝通的內容與時間點？」 5分：所有需要溝通的重大事件均及時記載時間、對象、病情解釋、選項／風險、疑問、決定與後續計畫；內容具體。 4分：主要事件均有具體溝通紀錄，僅一項低影響細節缺漏。 3分：至少有基本且適時的溝通，但部分重大事件、參與者、決策或時間點記載不完整。 2分：重要病情變化多次缺少溝通紀錄，或僅有籠統句子無法確認實際內容。 1分：有明確重大溝通需求卻完全未記錄，或記錄嚴重延遲並影響決策追溯。 主要查核證據：病程事件、急救／轉加護／手術／目標照護決策與溝通紀錄。 適用性：以「是否有臨床觸發事件」判斷，不以住院天數或溝通次數直接給分；無觸發事件且短期單純住院可標示 NA。\n\n「第23項. Transfer／Acceptance note 是否完整支持交班與照護連續性？」 5分：清楚整合轉科原因、目前狀態、重要病程、問題清單、治療、待追蹤結果、風險與下一步；接收方計畫具體，無「as order sheet」替代內容。 4分：核心交班內容完整，僅一項次要細節或待辦事項略簡。 3分：可支持基本交班，但病況摘要、待追蹤事項或接收計畫較概括。 2分：多項重要交班資訊缺漏、內容以醫囑代替或前後不一致。 1分：需要轉科卻無紀錄，或紀錄不足以支持安全交班。 主要查核證據：轉出、轉入／接收紀錄，對照轉科時病況、醫囑與未完成事項。 適用性：住院期間無科別／照護單位轉換時標示 NA。\n\n「第24項. Weekly summary 是否完整整合病情發展、主要處置及至少一項團隊照護計畫／會診建議？」 5分：以時間軸整合一週內病情、臨床推理、治療反應、未解決問題、下一步與至少一項團隊照護計畫／會診建議。 4分：病情與主要處置完整，團隊照護整合清楚，僅一項次要說明略簡。 3分：有病情與處置摘要，但臨床推理、治療反應或團隊建議的整合較簡略。 2分：僅列醫囑／處置、缺乏重點，或未納入應有的團隊照護內容。 1分：達院方應寫 weekly summary 的條件卻完全缺失，或內容與病程嚴重不符。 主要查核證據：Weekly summary、progress notes、會診、護理／復健／營養等團隊紀錄。 適用性：未達院方 weekly summary 的住院天數／週期規範時標示 NA。\n\n「第25項. 會診結果或病例討論結論是否被記錄、回應並納入後續計畫？」 5分：所有重要建議／結論均被精確摘要，記錄採納與否及理由，並可見後續執行與追蹤。 4分：主要建議均有記錄並回應，僅少量次要追蹤略簡。 3分：結果或結論可辨識，也有基本後續處置，但未完整說明回應或追蹤。 2分：多項重要建議未被納入病程／計畫，或僅貼上會診文字而無回應。 1分：有重要會診／討論卻完全未記載或未處理關鍵建議。 主要查核證據：會診紀錄、病例討論紀錄與後續 progress notes／醫囑。 適用性：無會診或病例討論時標示 NA。\n\n「第26項. 出院當日 Discharge note 是否完整呈現重要診斷、具體狀態與照護銜接？」 5分：重要診斷、出院理由、具體臨床／功能狀態、未解決問題、藥物重點、警訊與追蹤安排均清楚且一致。 4分：核心內容完整正確，僅一項低影響細節缺漏。 3分：主要診斷與出院狀態可辨識，但狀態偏概括或銜接資訊較簡略。 2分：重要診斷／狀態缺漏、僅寫 stable，或與其他出院資料有重要不一致。 1分：出院當日紀錄缺失、嚴重錯誤或不足以支持安全出院。 主要查核證據：出院當日 progress／discharge note、出院醫囑與轉銜資料。 適用性：原則上適用；若本次未提供判定所需資料，依NE規則處理。\n\n「第27項. 每日病程是否有實質更新，避免連續複製、過期資訊與重複錯字？」 5分：每日均依新資料與病況實質增修；延續內容有明確更新，無過期／矛盾資訊。 4分：整體有實質更新，僅一小段連續 2 日近似且不影響判讀。 3分：有數處套版或連續 2 日高度相似，但主要病情與計畫仍有更新。 2分：連續 3 日以上大段相同、重複錯誤或保留過期計畫，影響病程理解。 1分：大量紀錄幾乎完全複製、含明顯錯誤／矛盾，無法判斷實際每日評估。 主要查核證據：相鄰日期 progress notes 內容比對。 適用性：原則上適用；若本次未提供判定所需資料，依NE規則處理。\n\n「第28項. Assessment 是否為當日判斷而非只列診斷；Plan 是否避免 Ditto 或重複初始計畫？」 5分：每日明確判斷改善／持平／惡化及原因，並依反應、檢查或風險調整計畫與再評估條件。 4分：多數日期有具體判斷與更新計畫，僅少數穩定日較簡略。 3分：至少關鍵日期有狀態判斷與計畫調整，但部分日期僅列診斷或重複計畫。 2分：多數日期只列診斷、Ditto 或重複初始計畫，缺乏病程判斷。 1分：每日均無實質 assessment／plan，或內容與實際處置嚴重脫節。 主要查核證據：每日 progress notes 的 assessment 與 plan。 適用性：原則上適用；若本次未提供判定所需資料，依NE規則處理。\n\n「第29項. 出院計畫與照護銜接是否完整記載藥物變更、追蹤、警訊、待完成事項與照護需求？」 5分：清楚整合用藥新增／停用及理由、追蹤時間與單位、待完成檢查、返院警訊、功能／設備／長照需求及責任歸屬。 4分：主要轉銜資訊完整，僅一項低影響細節或責任歸屬略簡。 3分：基本用藥與追蹤安排可辨識，但警訊、待辦或特殊照護需求不夠完整。 2分：多項重要轉銜資訊缺漏，或各文件間不一致。 1分：出院計畫幾乎缺失、重大錯誤或可能造成不安全出院。 主要查核證據：出院當日紀錄、出院醫囑、用藥清單、預約／轉介與衛教資料。 適用性：原則上適用；若本次未提供判定所需資料，依一般NE規則處理。\n\n「第30項. Pre-OP note 與 Post-OP summary 是否詳實完整且前後一致？」 5分：術前診斷／適應症、擬行術式與風險評估清楚；術後完整記載實際術式、重要發現、標本、失血／引流、併發症與術後計畫，前後一致。 4分：術前與術後核心內容完整，僅一項次要細節缺漏。 3分：可辨識擬行與實際手術及主要發現，但部分重要細節或術後計畫簡略。 2分：術前或術後紀錄多項缺漏／不一致，影響手術脈絡理解。 1分：應有紀錄缺失，或手術內容嚴重錯誤／矛盾。 主要查核證據：術前評估、Pre-OP note、手術紀錄與 Post-OP summary。 適用性：此次住院無手術治療時標示 NA。\n\n「第31項. 手術同意書及相關說明是否完整、正確且可追溯？」 5分：疾病／手術名稱、建議原因、重要風險／替代方案、病人問題與答覆、病人／代理人及說明者簽名、日期時間均完整一致。 4分：核心內容完整，僅一項低風險、行政性細節缺漏或輕微文字錯誤。 3分：同意核心要素可辨識，但有 1–2 項內容／簽署細節不完整，未影響同意有效性。 2分：有兩項以上重要缺漏，或疾病／手術名稱不一致，已影響可追溯性。 1分：同意書缺失、關鍵簽署缺漏、內容錯誤或可能不具有效性。 主要查核證據：手術同意書與 progress note 中的說明紀錄。 適用性：此次住院無手術治療時標示 NA。\n\n「第32項. OP note 是否完整記載手術發現、程序、附圖／標示與重要衛材？」 5分：手術發現、步驟、解剖部位／側別、標本、失血、引流、植入物／衛材、併發症及必要附圖均完整精確。 4分：重點完整，僅一項低影響細節或非必要附圖缺漏。 3分：主要發現與程序可辨識，但有 1–2 項重要細節不足。 2分：多項必要內容缺漏，或重要衛材／側別／程序記載不一致。 1分：OP note 缺失、內容嚴重不完整或有病人安全關鍵錯誤。 主要查核證據：正式手術紀錄、植入物／衛材資料與必要附圖。 適用性：此次住院無手術治療時標示 NA。\n\n「第33項. 主治醫師是否對教學團隊的 Progress note 提供具體、及時且可行動的指正／評論？」 5分：依重要病情節點提供多次具體且及時的教學回饋，指出推理／紀錄問題、修正方向與理由，可見學員後續回應。 4分：至少有一次具體、可行動且與本案臨床推理相關的評論，並有適當追蹤。 3分：有主治審閱或簡短評論，可確認監督，但教學內容或可行動性有限。 2分：僅有形式性簽核、制式 VS note 或無實質內容的 comment。 1分：在有教學團隊與明顯紀錄缺失時，完全無主治審閱／評論。 主要查核證據：主治醫師 comments、VS notes 與學員 progress notes。 適用性：以回饋品質與關鍵時間點為主，不以住院一半以上天數的 comment 數量直接給滿分。 本項數值評分另列入「主治醫師指正積分」，但不得再次加回病歷品質總分。\n\n「第34項. 英文病歷的文法、用詞、拼字與可讀性是否適當？」 5分：文字精確、簡潔、專業且幾乎無錯誤；術語與時態一致，能提升臨床溝通。 4分：有零星輕微文法／拼字錯誤，但不影響理解。 3分：有數處錯誤或中式英文，仍可正確理解臨床內容。 2分：錯誤頻繁、語意含糊或用詞不當，已影響閱讀與判斷。 1分：大量錯誤導致關鍵資訊誤解，或出現病人安全相關語意錯誤。 主要查核證據：所有納入審查的英文病歷內容。 適用性：若病歷依院方規範主要以中文書寫，僅評實際英文內容；完全無英文且不要求英文時標示 NA。\n\n「第35項. 主治醫師是否對學員 Admission note 進行實質、正確且具教學價值的修訂？」 5分：有跨至少 3 個欄位的實質修訂，或至少 2 欄且超過 5 處；修正涵蓋臨床內容／推理並正確，具明確教學價值。 4分：有 2 欄共 3–5 處實質修訂，或 1 欄至少 3 處；主要錯誤已被正確修正。 3分：有 1–2 欄、少於 3 處實質修訂，或修訂多為表達／完整性改善；可確認主治審閱。 2分：僅標點、格式、同義改寫或制式簽核；或學員版有明顯問題但未被實質修正。 1分：學員版有重大／安全關鍵錯誤，主治版完全未修正或反而加入錯誤。 主要查核證據：Admission note 學員版與主治醫師版逐欄、逐句比對。 適用性：學員版未提供時標示 NE，不得以 0 分計入總分。實質修訂不計標點、空格、格式與不改變意義的同義替換。比較欄位包括主訴、現病史、過去病史、個人生活史、過敏史、家族病史、ROS、PE、檢查摘要、主要發現、主要臆斷、其他診斷及診療計畫。 本項數值評分另列入「主治醫師指正積分」；NA／NE不得在病歷品質總分中視為0分。\n\n全人照護教育紀錄（加分項）\n\n若提供院方指定且可獨立辨識的全人照護教育紀錄表，內容具體記載生理、心理、社會、靈性或病人／家屬教育中的至少兩個面向，並與本次住院照護相關，可於最終百分制總分加1分；僅在一般病程紀錄中出現零散教育內容、表單空白、僅有勾選而無具體內容，或未提供指定表單者不加分。此加分不得使最終總分超過100分。\n\n最終輸出順序\n\n1. 資料完整性盤點：列出審查角色（主治醫師／學員AB類／A類／B類）、已收到、未收到及無法判斷的文件與日期範圍。\n\n2. 住院病歷品質查核結果：依第1至第35項逐項列出「查核項目名稱｜完整編號與名稱｜評分（1–5／NA／NE）｜等級｜具體證據｜評語／改善建議」。\n\n3. 各領域小計：出院診斷、出院摘要、Admission note、Problems list、Progress note、OP record、其他與教學品質；各領域以適用項目平均分呈現。\n\n4. 病歷品質總分：列出適用項目數、分數加總、基礎總分、全人照護加分、最終總分與整體等級。\n\n5.重點回饋：列出三項最值得保留的優點、三項最優先改善事項、病人安全警訊及可立即執行的修正建議。\n\nAI自我檢核（輸出前必做）\n\n1. 每一個5分是否都指出超越基本合格的具體證據？若沒有，降為4分或以下。\n\n2. 每一個1分或2分是否說明缺漏、矛盾或安全影響，而非只寫「不完整」？\n\n3. 是否正確區分NA、NE與真正缺失？\n\n4. 第8項與第35項是否真的完成學員版、主治醫師版與相關最終文件的版本比對\n\n5. 總分分母是否只包含1–5分的適用項目？全人照護加分後是否未超過100分？\n\n6. 第29項是否依一般五等級評分及NA／NE規則審查，未因核定狀態逕行排除？\n\n7. 主治醫師指正積分是否只使用第33項與第35項，且沒有重複加入病歷品質總分？\n\n8. 科部外換算是否先按主治醫師與查詢期間彙總，再依0／2／4／6分規則換算一次？\n\n9. 科部小計是否為逐位主治醫師換算後相加，而不是將全科原始總分只換算一次？\n\n10. NA／NE是否揭露完整性，且未被靜默補成0分、平均分或滿分？\n\n指令\n\n請先完成資料盤點，再依上述35項五等級量尺逐項審查。所有評分均須有可追溯證據，正確處理NA與NE，完成病歷品質總分、整體等級與主治醫師指正積分的獨立計算，最後依指定順序輸出完整結果。\n";
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1800)}
+async function copyText(txt){
+  try{await navigator.clipboard.writeText(txt)}
+  catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}
+}
+$('#copyAll').onclick=()=>copyText(RAW).then(()=>toast('已複製完整 Prompt'));
+
+/* collapse */
+$$('.item-head').forEach(h=>{
+  const go=()=>{const it=h.parentElement;it.classList.toggle('closed');h.setAttribute('aria-expanded',!it.classList.contains('closed'))};
+  h.addEventListener('click',go);
+  h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+});
+$('#toggleAll').onclick=function(){
+  const anyOpen=$$('.item').some(i=>!i.classList.contains('closed'));
+  $$('.item').forEach(i=>i.classList.toggle('closed',anyOpen));
+  this.textContent=anyOpen?'全部展開':'全部收合';
+};
+
+/* search + filter */
+let filt='all';
+const items=$$('.item');
+items.forEach(i=>i.querySelectorAll('h3,.anchor p,dd,.item-note').forEach(n=>n.dataset.orig=n.innerHTML));
+function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+function hl(node,q){
+  node.innerHTML=node.dataset.orig;
+  if(!q)return;
+  const re=new RegExp(esc(q),'gi');
+  const walk=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);const ts=[];while(walk.nextNode())ts.push(walk.currentNode);
+  ts.forEach(t=>{if(!re.test(t.nodeValue))return;re.lastIndex=0;const span=document.createElement('span');span.innerHTML=t.nodeValue.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(re,m=>'<mark>'+m+'</mark>');t.replaceWith(...span.childNodes)});
+}
+function apply(){
+  const q=$('#q').value.trim();let n=0;
+  items.forEach(i=>{
+    const okF=filt==='all'||(i.dataset.tags||'').split(' ').includes(filt);
+    const okQ=!q||i.textContent.toLowerCase().includes(q.toLowerCase());
+    const show=okF&&okQ;i.classList.toggle('hide',!show);if(show)n++;
+    i.querySelectorAll('h3,.anchor p,dd,.item-note').forEach(x=>hl(x,show?q:''));
+    if(q&&show)i.classList.remove('closed');
+    const j=document.querySelector('.jump a[href="#'+i.id+'"]');if(j)j.classList.toggle('dim',!show);
+  });
+  $('#count').textContent=(filt==='all'&&!q)?'':`顯示 ${n} / 35 項`;
+  let em=$('#itemList .empty');
+  if(!n&&!em){em=document.createElement('div');em.className='empty';em.textContent='沒有符合條件的項目';$('#itemList').appendChild(em)}
+  if(n&&em)em.remove();
+}
+$('#q').addEventListener('input',apply);
+$$('.chip').forEach(c=>c.onclick=()=>{$$('.chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');filt=c.dataset.f;apply()});
+
+/* scrollspy + progress */
+const secs=$$('main section');const links=$$('#toc a');
+function spy(){
+  const y=scrollY+120;let cur=secs[0].id;
+  secs.forEach(s=>{if(s.offsetTop<=y)cur=s.id});
+  links.forEach(a=>a.classList.toggle('act',a.getAttribute('href')==='#'+cur));
+  const h=document.documentElement.scrollHeight-innerHeight;$('#prog').style.width=(h>0?scrollY/h*100:0)+'%';
+}
+addEventListener('scroll',spy,{passive:true});spy();
+</script>
+</body>
+</html>
