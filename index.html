@@ -37,7 +37,11 @@
 
   /* Sections */
   section{padding:56px 0 8px}
-  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:8px;flex-wrap:wrap}
+  .sec-head .period-links{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .period-links a{display:inline-flex;align-items:center;white-space:nowrap;text-decoration:none;color:var(--new);
+       background:var(--new-soft);border:1px solid #b9e1dc;padding:6px 12px;border-radius:999px;font-size:14px;font-weight:700;line-height:1.4}
+  .period-links a:hover{background:var(--new);color:#fff}
   .sec-num{font-size:14px;font-weight:700;color:var(--new);background:var(--new-soft);padding:3px 10px;border-radius:6px}
   h2{font-size:clamp(22px,3.4vw,30px);font-weight:800;line-height:1.35}
   .takeaway{margin:14px 0 26px;padding:14px 18px;background:var(--accent-soft);border-left:5px solid var(--accent);
@@ -280,7 +284,12 @@
 
   <!-- 6 -->
   <section id="next">
-    <div class="sec-head"><span class="sec-num">06</span><h2>限制與下一步</h2></div>
+    <div class="sec-head"><span class="sec-num">06</span><h2>限制與下一步</h2>
+      <div class="period-links" aria-label="季度報告">
+        <a href="115Q2.html">115年第二季Q2</a>
+        <a href="115Q3.html">115年第三季Q3</a>
+      </div>
+    </div>
     <div class="takeaway">12 月 15 日正式啟動自動化審查：逐月審查、逐項回饋，形成可追蹤的改善循環。</div>
     <div class="steps">
       <div class="card step"><div class="no">1</div><h3>AI 與人工一致性待驗證</h3><p>請原病歷審查老師協助人工抽核，比對 AI 與人工評分。</p></div>
