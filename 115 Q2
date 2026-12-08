@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>115年第二季病歷審查報告｜A+ AI 病歷審查</title>
+<style>
+  :root{
+    --ink:#1b2a3a; --muted:#5d6b7a; --line:#e3e8ee; --bg:#f5f7fa; --card:#fff;
+    --primary:#1f5f8b; --primary-soft:#e6f0f7;
+    --good:#2e8b57; --good-soft:#e7f4ec;
+    --warn:#d98c1f; --warn-soft:#fdf3e2;
+    --bad:#c0392b; --bad-soft:#fbeae8;
+    --gold:#c9a227;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px}
+  a{color:inherit;text-decoration:none}
+
+  /* Nav */
+  nav{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  nav .inner{max-width:1120px;margin:auto;display:flex;gap:4px;overflow-x:auto;padding:8px 16px;scrollbar-width:none}
+  nav a{white-space:nowrap;font-size:14px;padding:6px 12px;border-radius:999px;color:var(--muted)}
+  nav a:hover,nav a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+
+  /* Hero */
+  header{background:linear-gradient(135deg,#163f5e,#1f5f8b 60%,#2b7bb0);color:#fff;padding:64px 20px 56px}
+  header .inner{max-width:1120px;margin:auto}
+  .tag{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);padding:4px 12px;border-radius:999px;font-size:13px;margin-bottom:16px}
+  header h1{font-size:clamp(28px,4.5vw,44px);line-height:1.3;margin-bottom:10px}
+  header p{opacity:.9;font-size:17px}
+
+  main{max-width:1120px;margin:auto;padding:0 20px 80px}
+  section{padding-top:56px;scroll-margin-top:56px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
+  .sec-no{font-size:13px;font-weight:700;color:var(--primary);background:var(--primary-soft);padding:2px 10px;border-radius:6px}
+  h2{font-size:clamp(21px,3vw,26px)}
+  .takeaway{color:var(--muted);margin-bottom:22px;font-size:15.5px}
+  .takeaway b{color:var(--ink)}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .g4{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+
+  /* KPI */
+  .kpi{position:relative;overflow:hidden}
+  .kpi .num{font-size:40px;font-weight:800;line-height:1.1;color:var(--primary)}
+  .kpi .num small{font-size:18px;font-weight:600;margin-left:2px}
+  .kpi .lbl{color:var(--muted);font-size:14px;margin-top:6px}
+  .kpi.good .num{color:var(--good)}
+  .kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--primary)}
+  .kpi.good::before{background:var(--good)}
+
+  .points{list-style:none;display:grid;gap:10px;margin-top:16px}
+  .points li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px 14px 48px;position:relative}
+  .points li::before{content:attr(data-i);position:absolute;left:14px;top:14px;width:24px;height:24px;border-radius:50%;background:var(--primary);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
+
+  .hl{background:linear-gradient(transparent 60%,#ffe58a 60%);font-weight:700}
+  .pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px}
+  .pill.old{background:#eceff3;color:var(--muted)}
+  .pill.new{background:var(--primary);color:#fff}
+
+  /* compare */
+  .cmp h3{font-size:18px;margin:8px 0 12px}
+  .cmp ul{list-style:none;display:grid;gap:8px}
+  .cmp li{padding-left:22px;position:relative;font-size:15px}
+  .cmp.old li::before{content:"–";position:absolute;left:4px;color:var(--muted)}
+  .cmp.new{border:2px solid var(--primary)}
+  .cmp.new li::before{content:"✓";position:absolute;left:2px;color:var(--good);font-weight:800}
+  .speed{display:flex;gap:16px;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+  .speed div{flex:1}.speed b{display:block;font-size:24px}
+  .speed span{font-size:13px;color:var(--muted)}
+
+  .note{background:var(--primary-soft);border-left:4px solid var(--primary);border-radius:8px;padding:12px 16px;font-size:15px;margin-top:16px}
+  .note.warn{background:var(--warn-soft);border-color:var(--warn)}
+  .foot{font-size:13px;color:var(--muted);margin-top:12px}
+
+  /* table */
+  .tbl-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:15px;background:#fff}
+  th,td{padding:10px 12px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{background:#f0f4f8;font-size:13.5px;color:var(--muted);font-weight:600}
+  td:first-child,th:first-child{text-align:left}
+  tr.total td{background:var(--primary-soft);font-weight:700}
+  .rank{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#eef1f5;font-weight:700;font-size:13px}
+  .r1{background:var(--gold);color:#fff}
+  .r2{background:#a8b2bd;color:#fff}
+  .r3{background:#c4874f;color:#fff}
+
+  /* bars */
+  .bar-row{display:grid;grid-template-columns:120px 1fr 48px;align-items:center;gap:10px;margin:8px 0;font-size:14px}
+  .bar-row.wide{grid-template-columns:200px 1fr 40px}
+  .bar{height:22px;background:#eef1f5;border-radius:6px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:6px;background:var(--primary)}
+  .bar i.bad{background:var(--bad)} .bar i.warn{background:var(--warn)} .bar i.good{background:var(--good)} .bar i.light{background:#9bbfd8}
+  .bar-row .v{font-weight:700;text-align:right}
+
+  .histo{display:flex;align-items:flex-end;gap:10px;height:200px;padding:10px 4px 0;border-bottom:2px solid var(--line)}
+  .histo .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+  .histo .col i{width:100%;border-radius:6px 6px 0 0;background:var(--primary)}
+  .histo .col i.below{background:var(--bad)}
+  .histo .col b{font-size:14px;margin-bottom:4px}
+  .histo-lbl{display:flex;gap:10px;padding:6px 4px 0}
+  .histo-lbl span{flex:1;text-align:center;font-size:13px;color:var(--muted)}
+
+  .stack{display:flex;height:40px;border-radius:8px;overflow:hidden;margin:14px 0 10px}
+  .stack div{display:grid;place-items:center;color:#fff;font-size:12.5px;font-weight:700}
+  .legend{display:grid;gap:6px;font-size:14px}
+  .legend div{display:flex;align-items:center;gap:8px}
+  .legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+  .legend b{margin-left:auto}
+
+  /* tabs */
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .tabs button{border:1px solid var(--line);background:#fff;padding:8px 16px;border-radius:999px;font-size:14px;cursor:pointer;color:var(--muted);font-family:inherit}
+  .tabs button.on{background:var(--primary);color:#fff;border-color:var(--primary);font-weight:600}
+  .tab-panel{display:none}.tab-panel.on{display:block}
+
+  /* podium */
+  .podium h3{font-size:17px;margin-bottom:12px}
+  .pod{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .pod:last-child{border:0}
+  .pod .rank{width:36px;height:36px;font-size:16px}
+  .pod .name{font-weight:700}
+  .pod .sub{font-size:13px;color:var(--muted)}
+  .pod .score{margin-left:auto;font-size:22px;font-weight:800;color:var(--primary)}
+
+  /* issue / highlight cards */
+  .ic{border-top:4px solid var(--bad)}
+  .ic.hi{border-top-color:var(--good)}
+  .ic h3{font-size:17px;margin-bottom:4px}
+  .ic .item{font-size:12.5px;font-weight:700;color:var(--bad);background:var(--bad-soft);padding:2px 8px;border-radius:6px;display:inline-block;margin-bottom:10px}
+  .ic.hi .item{color:var(--good);background:var(--good-soft)}
+  .ic p{font-size:15px;color:#33475b}
+  .big{font-size:30px;font-weight:800;color:var(--good);line-height:1.2}
+  .big small{font-size:15px;font-weight:600}
+
+  /* options */
+  .opt{display:flex;gap:12px;align-items:flex-start}
+  .opt .n{flex:none;width:30px;height:30px;border-radius:8px;background:var(--warn);color:#fff;font-weight:800;display:grid;place-items:center}
+
+  /* steps */
+  .steps{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));counter-reset:s}
+  .step{position:relative;padding-top:30px}
+  .step .sn{position:absolute;top:-16px;left:20px;width:36px;height:36px;border-radius:50%;background:var(--primary);color:#fff;font-weight:800;display:grid;place-items:center;border:4px solid var(--bg)}
+  .step h3{font-size:17px;margin-bottom:6px}
+  .step .stat{font-size:26px;font-weight:800;color:var(--primary);margin-top:10px}
+  .step .stat small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+  .date{display:inline-block;background:var(--bad);color:#fff;font-weight:700;padding:2px 10px;border-radius:6px;margin-top:10px}
+
+  footer{text-align:center;color:var(--muted);font-size:13px;padding:30px 20px;border-top:1px solid var(--line)}
+  @media (max-width:600px){
+    .bar-row.wide{grid-template-columns:130px 1fr 32px;font-size:13px}
+    .kpi .num{font-size:34px}
+  }
+</style>
+</head>
+<body>
+
+<nav><div class="inner" id="nav">
+  <a href="#summary">本季重點</a>
+  <a href="#method">審查方式</a>
+  <a href="#monthly">月份結果</a>
+  <a href="#distribution">分數分布</a>
+  <a href="#residents">優良學員</a>
+  <a href="#quota">名額討論</a>
+  <a href="#depts">優良科部</a>
+  <a href="#attending">主治指導</a>
+  <a href="#weak">評分不佳</a>
+  <a href="#feedback">質性回饋</a>
+  <a href="#highlights">亮點</a>
+  <a href="#next">下一步</a>
+</div></nav>
+
+<header><div class="inner">
+  <span class="tag">醫學教育委員會｜A+ AI 病歷審查首季成績</span>
+  <h1>115 年第二季（4–6 月）<br>病歷審查報告</h1>
+  <p>新版 A+ 病歷審查已上線。本報告範圍為 115 年 4–6 月；7–9 月已完成審查，另行呈現。</p>
+</div></header>
+
+<main>
+
+<!-- 1 本季重點 -->
+<section id="summary">
+  <div class="sec-head"><span class="sec-no">01</span><h2>本季重點：分數拉開了，問題也看得更清楚</h2></div>
+  <p class="takeaway">新制標準更嚴格，分數具鑑別度；問題集中且屬結構性，<b>無主治醫師需送科主任輔導</b>。</p>
+  <div class="grid g4">
+    <div class="card kpi"><div class="num">204<small>本</small></div><div class="lbl">4–6 月抽審本數（66／73／65）</div></div>
+    <div class="card kpi"><div class="num">64.58</div><div class="lbl">病歷總平均（第1–35項，百分制）</div></div>
+    <div class="card kpi good"><div class="num">47<small>本</small></div><div class="lbl">全人照護本數（第36項得1分）</div></div>
+    <div class="card kpi good"><div class="num">0<small>位</small></div><div class="lbl">需送科主任輔導之主治醫師</div></div>
+  </div>
+  <ul class="points">
+    <li data-i="1"><b>新制標準較嚴：</b>3 分為基本合格、5 分須有具體證據；及格線維持 60 分，本季 <span class="hl">22 本（10.8%）未達 60 分</span>。</li>
+    <li data-i="2"><b>分數有鑑別度：</b>區間 50.7–76.6，可明確區分優劣；舊制 Q1 平均 87.28，多數病歷擠在高分區。</li>
+    <li data-i="3"><b>問題屬結構性：</b>評分不佳（1 分）共 36 本，<span class="hl">集中在「問題導向表」三項</span>；主治教學回饋普遍落在 2 分。</li>
+    <li data-i="4">本季無 UGY 學員病歷，不另列醫學生成績。</li>
+  </ul>
+</section>
+
+<!-- 2 審查方式 -->
+<section id="method">
+  <div class="sec-head"><span class="sec-no">02</span><h2>審查方式：從人工分段審查到 A+ 全自動審查</h2></div>
+  <p class="takeaway">每本審查時間從 <b>約 20 分鐘</b> 縮短到 <b>約 20 秒</b>，且每本都附上證據與改善建議。</p>
+  <div class="grid g2">
+    <div class="card cmp old">
+      <span class="pill old">舊制</span>
+      <h3>人工分段審查</h3>
+      <ul>
+        <li>行政人員初審 18 項量性項目</li>
+        <li>審查醫師評核 17 項質性項目</li>
+        <li>每季約 135 本、每本約 20 分鐘</li>
+        <li>評分籠統，大家都高分，難以鑑別</li>
+      </ul>
+      <div class="speed"><div><b>~20 分鐘</b><span>每本審查時間</span></div><div><b>~135 本</b><span>每季審查量</span></div></div>
+    </div>
+    <div class="card cmp new">
+      <span class="pill new">新制</span>
+      <h3>A+ AI 審查</h3>
+      <ul>
+        <li>內、外科資深審查醫師共同修訂 Prompt 與評分標準</li>
+        <li>35 項指標＋第36項全人照護，五級評分</li>
+        <li>每本產出分數、具體證據與改善建議</li>
+        <li>分組依「主治醫師部別」，不依學員科別</li>
+      </ul>
+      <div class="speed"><div><b style="color:var(--good)">~20 秒</b><span>每本審查時間</span></div><div><b style="color:var(--good)">204 本</b><span>本季審查量</span></div></div>
+    </div>
+  </div>
+  <div class="note"><b>下一步：</b>請原病歷審查老師協助人工抽核，比對 AI 與人工評分的一致性；預計 <b>12 月 15 日</b>正式啟動自動化審查。</div>
+</section>
+
+<!-- 3 月份結果 -->
+<section id="monthly">
+  <div class="sec-head"><span class="sec-no">03</span><h2>抽審結果：三個月表現穩定</h2></div>
+  <p class="takeaway">病歷總平均落在 <b>64–65 分</b>；未達 60 分本數逐月下降（9 → 7 → 6）。</p>
+  <div class="card tbl-wrap">
+    <table>
+      <thead><tr><th>月份</th><th>抽審本數</th><th>病歷總平均</th><th>學員平均</th><th>指導評比平均</th><th>全人照護本數</th><th>未達 60 分</th></tr></thead>
+      <tbody>
+        <tr><td>115年4月</td><td>66</td><td>64.38</td><td>65.17</td><td>85.18</td><td>13</td><td>9</td></tr>
+        <tr><td>115年5月</td><td>73</td><td>64.44</td><td>65.23</td><td>85.15</td><td>17</td><td>7</td></tr>
+        <tr><td>115年6月</td><td>65</td><td>64.93</td><td>65.63</td><td>85.25</td><td>17</td><td>6</td></tr>
+        <tr class="total"><td>第二季合計</td><td>204</td><td>64.58</td><td>65.34</td><td>85.19</td><td>47</td><td>22</td></tr>
+      </tbody>
+    </table>
+    <div class="foot">
+      <b>病歷總平均</b>：第1–35項之百分制分數（主治總分）｜<b>學員平均</b>：住院醫師負責項目之百分制分數｜<b>指導評比</b>：80 ＋ 第33項 ＋ 第35項｜<b>全人照護本數</b>：第36項得 1 分之本數（47/204，23%）
+    </div>
+  </div>
+</section>
+
+<!-- 4 分數分布 -->
+<section id="distribution">
+  <div class="sec-head"><span class="sec-no">04</span><h2>新制亮點：評分具鑑別度，不再一片高分</h2></div>
+  <p class="takeaway">「5 分須有具體證據」讓<b>卓越成為真正的少數</b>；約兩成項目待改善，指出明確的教學切入點。</p>
+  <div class="grid g2">
+    <div class="card">
+      <h3 style="font-size:16px;margin-bottom:6px">病歷總分分布（本）</h3>
+      <div class="histo">
+        <div class="col"><b>4</b><i class="below" style="height:4.4%"></i></div>
+        <div class="col"><b>18</b><i class="below" style="height:19.8%"></i></div>
+        <div class="col"><b>91</b><i style="height:100%"></i></div>
+        <div class="col"><b>68</b><i style="height:74.7%"></i></div>
+        <div class="col"><b>21</b><i style="height:23.1%"></i></div>
+        <div class="col"><b>2</b><i style="height:2.2%"></i></div>
+      </div>
+      <div class="histo-lbl"><span>&lt;55</span><span>55–59</span><span>60–64</span><span>65–69</span><span>70–74</span><span>≥75</span></div>
+      <div class="foot"><span style="color:var(--bad);font-weight:700">■</span> 紅色為未達 60 分（共 22 本）</div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:16px;margin-bottom:6px">單項評分等級分布</h3>
+      <div class="stack">
+        <div style="width:2.7%;background:#1a7a4c"></div>
+        <div style="width:38.6%;background:#4caf7d">38.6%</div>
+        <div style="width:39.1%;background:#5d8fb5">39.1%</div>
+        <div style="width:18.6%;background:var(--warn)">18.6%</div>
+        <div style="width:1%;background:var(--bad)"></div>
+      </div>
+      <div class="legend">
+        <div><i style="background:#1a7a4c"></i>卓越（5）<b>2.7%</b></div>
+        <div><i style="background:#4caf7d"></i>良好（4）<b>38.6%</b></div>
+        <div><i style="background:#5d8fb5"></i>合格（3）<b>39.1%</b></div>
+        <div><i style="background:var(--warn)"></i>待改善（2）<b>18.6%</b></div>
+        <div><i style="background:var(--bad)"></i>不合格（1）<b>1.0%</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 優良學員 -->
+<section id="residents">
+  <div class="sec-head"><span class="sec-no">05</span><h2>病歷書寫成績優良名單</h2></div>
+  <p class="takeaway">分組依<b>主治醫師部別</b>（如家醫科住院醫師跟內科主治，計入內科系）；成績為學員總分之季平均，同分以本數多者在前。</p>
+  <div class="tabs" data-group="res">
+    <button class="on" data-t="r-med">內科系住院醫師</button>
+    <button data-t="r-sur">外科系住院醫師</button>
+    <button data-t="r-pgy">PGY 醫師</button>
+    <button data-t="r-er">急診／精神科</button>
+  </div>
+  <div class="card tbl-wrap">
+    <div class="tab-panel on" id="r-med"><table>
+      <thead><tr><th>名次</th><th>學員</th><th>學員科別</th><th>本數</th><th>平均</th></tr></thead>
+      <tbody>
+        <tr><td><span class="rank r1">1</span></td><td><b>吳哲嘉</b></td><td>家庭醫學科 CR</td><td>2</td><td><b>73.82</b></td></tr>
+        <tr><td><span class="rank r2">2</span></td><td><b>郭冠辰</b></td><td>家庭醫學科 CR</td><td>1</td><td><b>72.41</b></td></tr>
+        <tr><td><span class="rank r3">3</span></td><td><b>郭蘋</b></td><td>內科 R2</td><td>2</td><td><b>69.73</b></td></tr>
+        <tr><td><span class="rank">4</span></td><td>陳韋廷</td><td>耳鼻喉部 R1</td><td>2</td><td>68.65</td></tr>
+        <tr><td><span class="rank">5</span></td><td>王俊智</td><td>家庭醫學科 R2</td><td>3</td><td>68.47</td></tr>
+      </tbody></table></div>
+    <div class="tab-panel" id="r-sur"><table>
+      <thead><tr><th>名次</th><th>學員</th><th>學員科別</th><th>本數</th><th>平均</th></tr></thead>
+      <tbody>
+        <tr><td><span class="rank r1">1</span></td><td><b>沈哲民</b></td><td>內科 R1</td><td>2</td><td><b>69.88</b></td></tr>
+        <tr><td><span class="rank r2">2</span></td><td><b>蔡沛羲</b></td><td>牙科 R2</td><td>1</td><td><b>69.33</b></td></tr>
+        <tr><td><span class="rank r3">3</span></td><td><b>番懷槿</b></td><td>家庭醫學科 R1</td><td>2</td><td><b>69.00</b></td></tr>
+        <tr><td><span class="rank">4</span></td><td>李念穎</td><td>牙科 R2</td><td>1</td><td>66.96</td></tr>
+        <tr><td><span class="rank">5</span></td><td>曾華緯</td><td>外科 R3</td><td>2</td><td>66.94</td></tr>
+      </tbody></table></div>
+    <div class="tab-panel" id="r-pgy"><table>
+      <thead><tr><th>名次</th><th>學員</th><th>職級</th><th>本數</th><th>平均</th></tr></thead>
+      <tbody>
+        <tr><td><span class="rank r1">1</span></td><td><b>黃聖淇</b></td><td>PGY2</td><td>2</td><td><b>74.26</b></td></tr>
+        <tr><td><span class="rank r2">2</span></td><td><b>吳婕寧</b></td><td>PGY2</td><td>1</td><td><b>73.33</b></td></tr>
+        <tr><td><span class="rank r3">3</span></td><td><b>程禹碩</b></td><td>PGY2</td><td>2</td><td><b>71.07</b></td></tr>
+        <tr><td><span class="rank">4</span></td><td>戴呈浩</td><td>PGY1</td><td>2</td><td>71.00</td></tr>
+        <tr><td><span class="rank">5</span></td><td>林敏怡</td><td>PGY2</td><td>2</td><td>70.44</td></tr>
+      </tbody></table></div>
+    <div class="tab-panel" id="r-er">
+      <div class="grid g2">
+        <div><h3 style="font-size:16px;margin-bottom:8px">急診住院醫師組（急診自審）</h3>
+          <table><thead><tr><th>名次</th><th>學員</th><th>換算得分</th></tr></thead>
+          <tbody>
+            <tr><td><span class="rank r1">1</span></td><td><b>陳傳勳</b></td><td><b>90</b></td></tr>
+            <tr><td><span class="rank r1">1</span></td><td><b>陳政瑄</b></td><td><b>90</b></td></tr>
+          </tbody></table></div>
+        <div><h3 style="font-size:16px;margin-bottom:8px">精神科住院醫師組（A+ 審查）</h3>
+          <table><thead><tr><th>名次</th><th>學員</th><th>本數</th><th>平均</th></tr></thead>
+          <tbody><tr><td><span class="rank r1">1</span></td><td><b>李致諠</b></td><td>3</td><td><b>66.43</b></td></tr></tbody></table></div>
+      </div>
+      <div class="foot">急診第 1、2 名同分；精神科 黃朝偉 同為 66.43 分（1 本），依本數多者列名。名額沿用上季（急診 2 名、精神科 1 名）。</div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 名額討論 -->
+<section id="quota">
+  <div class="sec-head"><span class="sec-no">06</span><h2>討論：保障名額制是否公平？</h2></div>
+  <p class="takeaway">每組固定 5 名，但受審人數差很多：<b>PGY 錄取率約 10%，外科系約 26%</b>。</p>
+  <div class="grid g2">
+    <div class="card">
+      <h3 style="font-size:16px;margin-bottom:10px">受審人數 vs. 全院前 15 名人數</h3>
+      <div style="font-size:14px;font-weight:700;margin-top:6px">PGY</div>
+      <div class="bar-row"><span>受審人數</span><div class="bar"><i class="light" style="width:100%"></i></div><span class="v">52</span></div>
+      <div class="bar-row"><span>全院前 15 名</span><div class="bar"><i style="width:15.4%"></i></div><span class="v">8</span></div>
+      <div style="font-size:14px;font-weight:700;margin-top:12px">內科系住院醫師</div>
+      <div class="bar-row"><span>受審人數</span><div class="bar"><i class="light" style="width:50%"></i></div><span class="v">26</span></div>
+      <div class="bar-row"><span>全院前 15 名</span><div class="bar"><i style="width:7.7%"></i></div><span class="v">4</span></div>
+      <div style="font-size:14px;font-weight:700;margin-top:12px">外科系住院醫師</div>
+      <div class="bar-row"><span>受審人數</span><div class="bar"><i class="light" style="width:36.5%"></i></div><span class="v">19</span></div>
+      <div class="bar-row"><span>全院前 15 名</span><div class="bar"><i style="width:5.8%"></i></div><span class="v">3</span></div>
+      <div class="note warn"><b>影響：</b>若全院取前 15 名，PGY 會占 8 名；固定名額讓第 6–8 名 PGY 落選，外科系分數較低者仍入選。</div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:16px;margin-bottom:14px">可討論方案</h3>
+      <div class="grid" style="gap:14px">
+        <div class="opt"><span class="n">1</span><div><b>比例制</b><br><span style="color:var(--muted);font-size:15px">依受審人數比例分配名額</span></div></div>
+        <div class="opt"><span class="n">2</span><div><b>門檻制</b><br><span style="color:var(--muted);font-size:15px">全院統一門檻（例如 ≥70 分），不限組別</span></div></div>
+        <div class="opt"><span class="n">3</span><div><b>混合制</b><br><span style="color:var(--muted);font-size:15px">保留每組 1–2 名基本名額，其餘依全院排名</span></div></div>
+      </div>
+      <div class="note" style="margin-top:20px">本季名單仍依現行 5／5／5 規則產生；<b>建議醫教會討論下一季起是否調整。</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 優良科部 -->
+<section id="depts">
+  <div class="sec-head"><span class="sec-no">07</span><h2>總成績優良科部前三名</h2></div>
+  <p class="takeaway">依主治科別之病歷總平均排序，限本季受審 <b>≥3 本</b>之科別。</p>
+  <div class="grid g2">
+    <div class="card podium"><h3>內科系</h3>
+      <div class="pod"><span class="rank r1">1</span><div><div class="name">精神醫學部</div><div class="sub">5 本</div></div><span class="score">68.81</span></div>
+      <div class="pod"><span class="rank r2">2</span><div><div class="name">緩和醫學科</div><div class="sub">4 本</div></div><span class="score">68.20</span></div>
+      <div class="pod"><span class="rank r3">3</span><div><div class="name">復健科</div><div class="sub">11 本</div></div><span class="score">68.07</span></div>
+    </div>
+    <div class="card podium"><h3>外科系</h3>
+      <div class="pod"><span class="rank r1">1</span><div><div class="name">口腔顎面外科</div><div class="sub">3 本</div></div><span class="score">67.12</span></div>
+      <div class="pod"><span class="rank r2">2</span><div><div class="name">心臟血管外科</div><div class="sub">6 本</div></div><span class="score">66.76</span></div>
+      <div class="pod"><span class="rank r3">3</span><div><div class="name">胸腔外科</div><div class="sub">6 本</div></div><span class="score">66.43</span></div>
+    </div>
+  </div>
+  <div class="foot">腎臟科 2 本、平均 68.42，未達 3 本未列入。自審科部評比：急診維持自審（10 本、平均 85.82），其餘科部回歸 A+ 審查結果，即本頁排名。</div>
+</section>
+
+<!-- 8 主治指導 -->
+<section id="attending">
+  <div class="sec-head"><span class="sec-no">08</span><h2>主治醫師病歷指導優良名單</h2></div>
+  <p class="takeaway">指導評比 = 80 ＋ 第33項（Progress note 教學回饋）＋ 第35項（修訂 Admission note）。同分以病歷總平均高者在前。</p>
+  <div class="grid g2">
+    <div class="card tbl-wrap"><h3 style="font-size:16px;margin-bottom:8px">內科系</h3>
+      <table><thead><tr><th>名次</th><th>主治醫師</th><th>科別</th><th>本數</th><th>指導評比</th></tr></thead>
+      <tbody>
+        <tr><td><span class="rank r1">1</span></td><td><b>王麟燕</b></td><td>兒科</td><td>1</td><td><b>89.0</b></td></tr>
+        <tr><td><span class="rank r2">2</span></td><td><b>高霈馨</b></td><td>精神醫學部</td><td>2</td><td><b>88.5</b></td></tr>
+        <tr><td><span class="rank r3">3</span></td><td><b>黃琪雅</b></td><td>一般內科</td><td>2</td><td><b>88.5</b></td></tr>
+      </tbody></table></div>
+    <div class="card tbl-wrap"><h3 style="font-size:16px;margin-bottom:8px">外科系</h3>
+      <table><thead><tr><th>名次</th><th>主治醫師</th><th>科別</th><th>本數</th><th>指導評比</th></tr></thead>
+      <tbody>
+        <tr><td><span class="rank r1">1</span></td><td><b>鄭立勤</b></td><td>一般及消化系外科</td><td>1</td><td><b>88.0</b></td></tr>
+        <tr><td><span class="rank r2">2</span></td><td><b>宋冠嶔</b></td><td>神經外科</td><td>1</td><td><b>87.0</b></td></tr>
+        <tr><td><span class="rank r3">3</span></td><td><b>林逸</b></td><td>一般及消化系外科</td><td>1</td><td><b>87.0</b></td></tr>
+      </tbody></table></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card kpi"><div class="num">11 <small>/ 112</small></div><div class="lbl">內科系 指導評比 ≥88 本數（上季 41/60）</div></div>
+    <div class="card kpi"><div class="num">3 <small>/ 92</small></div><div class="lbl">外科系 指導評比 ≥88 本數（上季 23/53）</div></div>
+  </div>
+  <div class="note warn">本季指導評比僅分布於 84–90 分，88 分門檻達成率低，反映新制對<b>「形式性簽核」</b>的要求更嚴格。</div>
+</section>
+
+<!-- 9 評分不佳 -->
+<section id="weak">
+  <div class="sec-head"><span class="sec-no">09</span><h2>評分不佳項目：問題導向表三項占絕大多數</h2></div>
+  <p class="takeaway"><b>36 / 204 本（17.6%）</b>至少有 1 項評分不佳（內科系 20 本、外科系 16 本）；第14–16項合計 59 次。</p>
+  <div class="card">
+    <div class="bar-row wide"><span><b>14</b> 問題導向表建立與更新</span><div class="bar"><i class="bad" style="width:100%"></i></div><span class="v">32</span></div>
+    <div class="bar-row wide"><span><b>15</b> 問題起訖日期</span><div class="bar"><i class="bad" style="width:46.9%"></i></div><span class="v">15</span></div>
+    <div class="bar-row wide"><span><b>16</b> 問題表與病程對應</span><div class="bar"><i class="bad" style="width:37.5%"></i></div><span class="v">12</span></div>
+    <div class="bar-row wide"><span><b>23</b> 轉科交班紀錄</span><div class="bar"><i class="warn" style="width:6.25%"></i></div><span class="v">2</span></div>
+    <div class="bar-row wide"><span><b>2</b> 癌症分期記載</span><div class="bar"><i class="warn" style="width:3.1%"></i></div><span class="v">1</span></div>
+    <div class="bar-row wide"><span><b>13</b> ROS 與 PE 一致性</span><div class="bar"><i class="warn" style="width:3.1%"></i></div><span class="v">1</span></div>
+    <div class="bar-row wide"><span><b>24</b> Weekly summary 整合</span><div class="bar"><i class="warn" style="width:3.1%"></i></div><span class="v">1</span></div>
+    <div class="bar-row wide"><span><b>27</b> 病程實質更新</span><div class="bar"><i class="warn" style="width:3.1%"></i></div><span class="v">1</span></div>
+    <div class="bar-row wide"><span><b>28</b> 當日 Assessment 與 Plan</span><div class="bar"><i class="warn" style="width:3.1%"></i></div><span class="v">1</span></div>
+    <div class="foot"><b>判定方式：</b>第1–35項中，評為最低等級 1 分「不合格」之本數；其餘 26 項本季無不佳本數。</div>
+  </div>
+</section>
+
+<!-- 10 質性回饋 -->
+<section id="feedback">
+  <div class="sec-head"><span class="sec-no">10</span><h2>質性回饋：AI 評語指出的四類共通問題</h2></div>
+  <p class="takeaway">問題不在個別學員，而是<b>書寫習慣與教學回饋方式</b>需要全院性調整。</p>
+  <div class="grid g2">
+    <div class="card ic"><span class="item">第14–16項</span><h3>問題表未隨病程更新</h3><p>Problem list 建立後少有更新，缺 active／resolved 狀態與起訖日期，無法反映實際照護重點。</p></div>
+    <div class="card ic"><span class="item">第33、35項</span><h3>主治回饋流於形式</h3><p>多為簽核或文字修飾，少有針對臨床推理、病史與 PE 矛盾的具體、可行動教學修正。</p></div>
+    <div class="card ic"><span class="item">第7項</span><h3>檢驗資料堆疊未摘要</h3><p>報告整段貼上，重要趨勢不易辨識；建議改寫為「CRP 由 129 降至 5.6」式重點摘要。</p></div>
+    <div class="card ic"><span class="item">第27項</span><h3>病程複製貼上</h3><p>連續多日套版與過期計畫，降低病程可信度；應聚焦當日變化與處置調整。</p></div>
+  </div>
+</section>
+
+<!-- 11 亮點 -->
+<section id="highlights">
+  <div class="sec-head"><span class="sec-no">11</span><h2>亮點：做得好的地方同樣看得見</h2></div>
+  <p class="takeaway">全人照護紀錄本季 <b>47 本（23%）</b>，上季僅 11 本（123 本中）。</p>
+  <div class="grid g4">
+    <div class="card ic hi"><div class="big">34 <small>次卓越</small></div><span class="item">OP note 完整性</span><p>術前後診斷、手術步驟、出血量與用藥完整記錄；本項無任何本數未達 3 分。</p></div>
+    <div class="card ic hi"><div class="big">26 <small>次卓越</small></div><span class="item">醫病溝通紀錄</span><p>家庭會議、DNR、侵入性處置風險與家屬決策均有完整紀錄。</p></div>
+    <div class="card ic hi"><div class="big">23 <small>次卓越</small></div><span class="item">主治修訂 Admission note</span><p>同一項目兩極化：有主治做到示範性修訂，可作為教學範例。</p></div>
+    <div class="card ic hi"><div class="big">21 <small>次卓越</small></div><span class="item">Weekly summary 整合</span><p>整合 ICU 病程、多科會診、藥師、營養與復健建議，並說明後續計畫。</p></div>
+  </div>
+</section>
+
+<!-- 12 下一步 -->
+<section id="next">
+  <div class="sec-head"><span class="sec-no">12</span><h2>輔導機制與下一步</h2></div>
+  <p class="takeaway">四個方向同步推進，<b>12 月 15 日</b>起全面自動化。</p>
+  <div class="steps" style="margin-top:28px">
+    <div class="card step"><span class="sn">1</span><h3>人工校準</h3><p style="font-size:15px">請原病歷審查老師協助人工抽核，比對 AI 評分與人工評分是否一致。</p><div class="stat">0 位<small>本季每月皆不及格之主治醫師（送科主任提醒）</small></div></div>
+    <div class="card step"><span class="sn">2</span><h3>名額制度</h3><p style="font-size:15px">醫教會討論優良名單名額改為比例制或門檻制。</p></div>
+    <div class="card step"><span class="sn">3</span><h3>教學介入</h3><p style="font-size:15px">針對問題導向表、Progress note 教學回饋設計全院性改善方案。</p><div class="stat">22 本<small>病歷總分未達 60 分（10.8%），回饋至個人</small></div></div>
+    <div class="card step"><span class="sn">4</span><h3>全面自動化</h3><p style="font-size:15px">7–9 月已完成審查。</p><span class="date">12/15 正式啟動自動化審查</span></div>
+  </div>
+</section>
+
+</main>
+
+<footer>奇美醫學中心｜醫學教育委員會｜115 年第二季病歷審查報告（A+ AI 病歷審查）</footer>
+
+<script>
+  // tabs
+  document.querySelectorAll('.tabs').forEach(function(tabs){
+    tabs.addEventListener('click',function(e){
+      var b=e.target.closest('button'); if(!b) return;
+      tabs.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});
+      var wrap=tabs.nextElementSibling;
+      wrap.querySelectorAll('.tab-panel').forEach(function(p){p.classList.toggle('on',p.id===b.dataset.t)});
+    });
+  });
+  // active nav on scroll
+  var links=[].slice.call(document.querySelectorAll('nav a'));
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(en){
+      if(en.isIntersecting){
+        links.forEach(function(a){
+          var on=a.getAttribute('href')==='#'+en.target.id;
+          a.classList.toggle('active',on);
+          if(on) a.scrollIntoView({block:'nearest',inline:'center'});
+        });
+      }
+    });
+  },{rootMargin:'-40% 0px -55% 0px'});
+  document.querySelectorAll('section').forEach(function(s){io.observe(s)});
+</script>
+</body>
+</html>
