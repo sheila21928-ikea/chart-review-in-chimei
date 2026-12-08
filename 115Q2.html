@@ -22,6 +22,8 @@
   nav .inner{max-width:1120px;margin:auto;display:flex;gap:4px;overflow-x:auto;padding:8px 16px;scrollbar-width:none}
   nav a{white-space:nowrap;font-size:14px;padding:6px 12px;border-radius:999px;color:var(--muted)}
   nav a:hover,nav a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+  nav a.home-link{background:var(--primary);color:#fff!important;font-weight:700}
+  nav a.home-link:hover{background:#163f5e;color:#fff!important}
 
   /* Hero */
   header{background:linear-gradient(135deg,#163f5e,#1f5f8b 60%,#2b7bb0);color:#fff;padding:64px 20px 56px}
@@ -160,6 +162,7 @@
 <body>
 
 <nav><div class="inner" id="nav">
+  <a class="home-link" href="index.html">回首頁</a>
   <a href="#summary">本季重點</a>
   <a href="#method">審查方式</a>
   <a href="#monthly">月份結果</a>
