@@ -37,6 +37,20 @@
   nav a.prompt-link{background:var(--new);color:#fff;font-weight:700}
   nav a.prompt-link:hover{background:#0b4f4a;color:#fff}
 
+  nav button.feedback-trigger{font:inherit;font-size:14px;white-space:nowrap;flex-shrink:0;padding:6px 12px;border:0;border-radius:999px;background:var(--new);color:#fff;font-weight:700;cursor:pointer}
+  nav button.feedback-trigger:hover{background:#0b4f4a}
+  .feedback-dialog{width:min(700px,calc(100% - 24px));max-height:85vh;margin:auto;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink)}
+  .feedback-dialog::backdrop{background:rgba(15,23,42,.55)}
+  .feedback-header{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+  .feedback-header h2{font-size:20px}
+  .feedback-header button{font:inherit;padding:7px 12px;color:var(--new);background:var(--new-soft);border:0;border-radius:8px;cursor:pointer}
+  .feedback-body{padding:16px 20px 20px}
+  .feedback-body > p{font-size:14px;color:var(--muted)}
+  .feedback-body article{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+  .feedback-body article h3{font-size:16px}
+  .feedback-body article p{margin-top:6px;font-size:15px}
+  .feedback-body article b{color:var(--new)}
+
   /* Sections */
   section{padding:56px 0 8px}
   .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:8px;flex-wrap:wrap}
@@ -173,8 +187,49 @@
     <a href="#h5">建議五</a>
     <a href="#next">限制與下一步</a>
     <a class="prompt-link" href="prompt.html">Prompt</a>
+    <button class="feedback-trigger" id="feedback-trigger" type="button" aria-haspopup="dialog" aria-controls="feedback-dialog">質性回饋範例</button>
   </div>
 </nav>
+
+<dialog class="feedback-dialog" id="feedback-dialog" aria-labelledby="feedback-title">
+  <div class="feedback-header">
+    <h2 id="feedback-title">質性回饋範例</h2>
+    <form method="dialog"><button autofocus>關閉</button></form>
+  </div>
+  <div class="feedback-body">
+    <p>依病歷審查回饋改寫，供病歷書寫與臨床教學參考。</p>
+    <article>
+      <h3>出院摘要完整性</h3>
+      <p><b>評語</b>　住院經過可依時間掌握，但摘要沿用大段入院紀錄，關鍵決策與治療反應不易找到。</p>
+      <p><b>改善建議</b>　將摘要濃縮為住院原因、關鍵檢查及其對決策的影響、主要處置與反應，以及出院時仍待處理的問題。</p>
+    </article>
+    <article>
+      <h3>問題導向表與病程對應</h3>
+      <p><b>評語</b>　每日病程已有新增問題及處置，但問題表未同步更新，接手者難以判斷哪些問題仍需追蹤。</p>
+      <p><b>改善建議</b>　新增問題時記錄起始日期並更新問題表。後續以相同的問題名稱對應每日評估與計畫，問題解決時補記日期。</p>
+    </article>
+    <article>
+      <h3>每日評估與計畫</h3>
+      <p><b>評語</b>　病程紀錄列出了最新結果，但未說明結果如何影響當天的臨床判斷與處置。</p>
+      <p><b>改善建議</b>　逐項記錄新的發現、目前判斷、處置調整及追蹤項目。若維持原計畫，寫明判斷依據與再次評估的條件。</p>
+    </article>
+    <article>
+      <h3>會診結論納入計畫</h3>
+      <p><b>評語</b>　可從醫囑得知已安排會診，但病程未記錄會診結論及後續如何執行。</p>
+      <p><b>改善建議</b>　在相對應的問題下摘要會診建議，說明團隊採行的措施、執行時點與追蹤安排。若未採行，簡述原因。</p>
+    </article>
+    <article>
+      <h3>出院計畫與照護銜接</h3>
+      <p><b>評語</b>　已記錄出院用藥與基本追蹤資訊，但返院警訊及待完成事項的追蹤責任不明確。</p>
+      <p><b>改善建議</b>　補記應提前就醫的警訊、回診科別與時程，以及待完成檢查或待回報結果的追蹤人員或團隊。</p>
+    </article>
+    <article>
+      <h3>主治醫師教學修訂</h3>
+      <p><b>評語</b>　主治醫師已審閱病歷，但學員原始紀錄中的診斷依據不足，修訂後仍看不出應如何補強。</p>
+      <p><b>改善建議</b>　在相關段落指出需釐清的判斷，補上支持或反對鑑別診斷的資料，並說明這些資料如何影響下一步計畫。</p>
+    </article>
+  </div>
+</dialog>
 
 <main class="wrap">
 
@@ -320,6 +375,11 @@
 </footer>
 
 <script>
+  const feedbackTrigger = document.getElementById("feedback-trigger");
+  const feedbackDialog = document.getElementById("feedback-dialog");
+  feedbackTrigger.addEventListener("click", () => feedbackDialog.showModal());
+  feedbackDialog.addEventListener("close", () => feedbackTrigger.focus());
+
   // 分析一、二：總分分布
   const dist = [
     ["<55",2.0,1.6],["55–59",8.8,9.2],["60–64",44.6,43.5],
